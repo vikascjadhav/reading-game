@@ -1,0 +1,203 @@
+const show = (title, note, words) => ({ type: 'show', title, note, words });
+const pick = (title, options, answer, hint, success, word) =>
+  ({ type: 'pick', title, options, answer, hint, success, word });
+const change = (base, ending, note) => ({ type: 'change', title: 'Tap the e to change the word', base, ending, note });
+const quiet = (word, letter, note) => ({ type: 'quiet', title: 'Tap the quiet letter', word, letter, note });
+const build = (word, pieces, bank, note) => ({ type: 'build', title: 'Build the word', word, pieces, bank, note });
+const split = (word, pieces, note) => ({ type: 'split', title: 'Tap each part in order', word, pieces, note });
+const read = (lines, note = 'Read it aloud. Then listen and read it once more.') =>
+  ({ type: 'read', title: 'Read it aloud', lines, note });
+const lesson = (id, name, ...steps) => ({ id, name, steps });
+
+export const worlds = [
+  { id: 'magic', name: 'Magic E Lab', theme: 'sun', group: 'sounds', description: 'Add an e and watch a word change!', lessons: [
+    lesson('a-e', 'From cap to cape',
+      show('Meet magic e', 'A final e is often quiet. It can help a say its name, like in cape.', ['c|*a|p', 'c|*a|p|*e']),
+      change('cap', 'e', 'A cape is cloth that hangs from your shoulders.'),
+      build('tape', ['t', 'a', 'p', 'e'], ['p', 'e', 't', 's', 'a'], 'Listen for the long a in tape.'),
+      read(['Sam has a cap.', 'Sam has a cape.'])),
+    lesson('i-e', 'From kit to kite',
+      show('Let i say its name', 'A final e often helps i sound like the i in kite.', ['k|*i|t', 'k|*i|t|*e']),
+      change('kit', 'e', 'A kit is a set of things you use together.'),
+      change('hop', 'e', 'This time o says its name, like in hope.'),
+      pick('Try this word. Which one rhymes with it?', ['ride', 'pin', 'hot'], 0, 'Look at the i and the last e.', 'Hide and ride rhyme.', 'hide'),
+      read(['I can ride a bike.', 'I can fly a kite.'])),
+    lesson('exceptions', 'A surprise for magic e',
+      show('Some words surprise us', 'The last e is quiet in have. The a still sounds like the a in cat.', ['h|*a|v|e', 'c|*a|v|e']),
+      pick('Which word has short a?', ['cave', 'have', 'wave'], 1, 'Say the word in “I have a hat.”', 'Have has the short a sound.'),
+      read(['I have a red hat.', 'I wave to Sam.']))
+  ] },
+  { id: 'c', name: 'The Two Sounds of C', theme: 'mint', group: 'sounds', description: 'Meet a cat and take a trip to the city.', lessons: [
+    lesson('hard-c', 'C like in cat',
+      show('Listen to the start', 'C often sounds like k before a, o and u. Listen at the start of these words.', ['*c|at', '*c|ot', '*c|up']),
+      pick('Which word starts like cat?', ['sun', 'cup', 'fan'], 1, 'Look for the c and say the word.', 'Cup and cat start with the same sound.'),
+      build('cot', ['c', 'o', 't'], ['t', 'a', 'o', 'c'], 'A cot is a small bed.'),
+      read(['The cat sat on a cot.'])),
+    lesson('soft-c', 'C like in city',
+      show('C can sound like s', 'Before e, i or y, c often sounds like the start of sun.', ['*c|ent', '*c|ity', '*c|ycle']),
+      pick('Where does c sound like s?', ['cup', 'cat', 'cell'], 2, 'Look at the letter right after c.', 'The e in cell is a clue.'),
+      pick('Try a new word. How does it start?', ['Like cat', 'Like sun'], 1, 'The c is right before i.', 'Circle starts with the same sound as sun.', 'circle'),
+      read(['I can see a cat in the city.']))
+  ] },
+  { id: 'syllables', name: 'Syllable Safari', theme: 'rose', group: 'words', description: 'Break big words into little beats.', lessons: [
+    lesson('beats', 'Find the beats',
+      show('Big words have beats', 'A syllable is a beat with a vowel sound. Say each word and clap its beats.', ['rain|bow', 'pen|cil', 'pic|nic']),
+      split('rainbow', ['rain', 'bow'], 'Clap once for rain and once for bow.'),
+      split('picnic', ['pic', 'nic'], 'A picnic is a meal you take outdoors.'),
+      pick('How many beats do you hear?', ['1', '2', '3'], 1, 'Say pen-cil. Clap each part.', 'Pencil has two beats.', 'pencil'),
+      read(['We had a picnic.', 'I saw a rainbow.'])),
+    lesson('chunks', 'Read a longer word',
+      split('sunset', ['sun', 'set'], 'Say both parts. Slide them together.'),
+      split('fantastic', ['fan', 'tas', 'tic'], 'Say three little parts, then join them. Fantastic means very good.'),
+      pick('Find the word with three beats', ['sun', 'napkin', 'fantastic'], 2, 'Say each word slowly. Clap the beats.', 'Fan-tas-tic has three beats.'),
+      read(['We sat at sunset.', 'The sky was fantastic.']))
+  ] },
+  { id: 'stories', name: 'Story Land', theme: 'sky', group: 'stories', description: 'Read a little story and find its clues.', lessons: [
+    lesson('kite', 'The runaway kite',
+      show('Get ready to read', 'A gust is a sudden push of wind. To tug is to pull.', ['gust', 'tug']),
+      read(['Sam and Meg had a red kite.', 'A gust sent it up to a tree.', 'Meg got a long stick.', 'Sam gave the kite a tug. Down it fell!'], 'Read first. Listen when you want help.'),
+      pick('Where did the kite get stuck?', ['In a tree', 'On a roof', 'In a pond'], 0, 'Read the story again with Back. Look for where the gust sent the kite.', 'The gust sent the kite into the tree.'),
+      pick('How did the stick help?', ['It made a kite', 'It held the wind', 'It reached up high'], 2, 'Think about why Meg chose a long stick.', 'The long stick could reach up to the kite.')),
+    lesson('shell', 'A shell for Nia',
+      show('Get ready to read', 'A shore is land beside the water. A tide is the rise and fall of the sea.', ['shore', 'tide']),
+      read(['Nia ran to the shore.', 'She saw a pink shell in the sand.', 'The tide came in and hid the shell.', 'Nia put a flat rock near the spot.'], 'Read the story. Notice what changed.'),
+      pick('What hid the shell?', ['A crab', 'The tide', 'The rock'], 1, 'Look at the sentence after Nia sees the shell.', 'The tide came in and hid it.'),
+      pick('Why did Nia put down a rock?', ['To mark the spot', 'To fill a shell', 'To catch a fish'], 0, 'Think about what the rock could help Nia find again.', 'The rock can help her find the spot again.'))
+  ] },
+  { id: 'g', name: 'The Two Sounds of G', theme: 'lilac', group: 'sounds', description: 'A goat and a giant sound different.', lessons: [
+    lesson('hard-g', 'G like in goat',
+      show('Go, goat, go!', 'G often starts with the sound you hear in go, especially before a, o and u.', ['*g|ap', '*g|oat', '*g|um']),
+      pick('Which word starts like goat?', ['jam', 'gum', 'jet'], 1, 'Say all three words and listen at the start.', 'Gum and goat start the same way.'),
+      read(['Gus the goat can jump a gap.'])),
+    lesson('soft-g', 'G like in giant',
+      show('G can sound like j', 'G often sounds like the start of jam before e, i or y.', ['*g|em', '*g|iant', '*g|ym']),
+      pick('Which word starts like jam?', ['goat', 'gap', 'gem'], 2, 'Check what comes after the g.', 'Gem starts with the j sound. A gem is a pretty stone.'),
+      show('Meet a few surprises', 'Get and give keep the hard g sound, like goat.', ['*g|et', '*g|ive']),
+      read(['The giant has a red gem.', 'Can I get a gem?']))
+  ] },
+  { id: 'vowels', name: 'Vowel Adventure', theme: 'peach', group: 'sounds', description: 'Find short vowels and their long sounds.', lessons: [
+    lesson('short', 'Short vowel warm-up',
+      show('Hear five short vowels', 'Say the middle sound in each word.', ['c|*a|t', 'p|*e|n', 's|*i|t', 'h|*o|p', 'c|*u|p']),
+      pick('Which word has the vowel in sit?', ['set', 'sun', 'pin'], 2, 'Say sit slowly. Listen in the middle.', 'Sit and pin both have short i.'),
+      build('hen', ['h', 'e', 'n'], ['a', 'e', 'n', 'h'], 'A hen is a female chicken.'),
+      read(['The hen sat in the pen.'])),
+    lesson('long', 'Vowels that say their names',
+      show('Say the vowel name', 'A long vowel sounds like its letter name. English has several ways to spell long vowels.', ['c|*a|ke', 's|*ee|d', 'b|*i|ke', 'h|*o|me', 'c|*u|te']),
+      pick('Find the word with long o', ['hop', 'home', 'him'], 1, 'Listen for the o sound in go.', 'Home has the long o sound.'),
+      read(['June can ride home on a bike.'])),
+    lesson('teams', 'Vowel teams',
+      show('Two letters can team up', 'Ai often spells long a. Ee often spells long e. Oa often spells long o.', ['r|*ai|n', 's|*ee|d', 'b|*oa|t']),
+      build('goat', ['g', 'oa', 't'], ['ai', 't', 'g', 'oa'], 'Use one tile for the long o sound.'),
+      pick('Which word rhymes with rain?', ['train', 'trip', 'tin'], 0, 'Look for the ai team.', 'Train and rain end with the same sounds.'),
+      read(['The rain fell on a boat.', 'A goat was on the boat.'])),
+    lesson('r', 'When r joins a vowel',
+      show('Listen to the vowel and r', 'R can change the sound of the vowel next to it. Read these parts together.', ['c|*ar', 'b|*ir|d', 'f|*or|k']),
+      build('star', ['s', 't', 'ar'], ['or', 'ar', 't', 's'], 'Listen for the part that sounds like the end of car.'),
+      read(['A bird sat in the yard.'])),
+    lesson('glides', 'Gliding sounds',
+      show('Feel your mouth move', 'Oi and oy can spell the sound in toy. Ow and ou can spell the sound in cow.', ['c|*oi|n', 'b|*oy', 'c|*ow', 'l|*ou|d']),
+      pick('Which word rhymes with loud?', ['load', 'cloud', 'cold'], 1, 'Listen for the sound in cow.', 'Cloud and loud both end with the same sounds.'),
+      read(['A boy saw a cow.', 'The cow made a loud sound.']))
+  ] },
+  { id: 'buddies', name: 'Sound Buddies', theme: 'aqua', group: 'sounds', description: 'Join letters to make a single sound.', lessons: [
+    lesson('sh-ch', 'SH and CH',
+      show('One sound from two letters', 'Keep s and h together in ship. Keep c and h together in chip.', ['*sh|ip', '*ch|ip', 'fi|*sh']),
+      build('shop', ['sh', 'o', 'p'], ['ch', 'o', 'sh', 'p'], 'Keep sh on one tile.'),
+      pick('Which word starts like chip?', ['ship', 'chin', 'thin'], 1, 'Say chip and listen for its first sound.', 'Chin starts with ch too.'),
+      read(['Chip got a fish at the shop.'])),
+    lesson('th-ck', 'TH and CK',
+      show('Try the two sounds of th', 'Put your tongue lightly between your teeth. Your voice buzzes in this and stays quiet in thin. Ck together sounds like k.', ['*th|is', '*th|in', 'du|*ck']),
+      build('duck', ['d', 'u', 'ck'], ['ch', 'u', 'ck', 'd'], 'Use both letters on one tile for the last sound.'),
+      pick('Find the word ending like duck', ['dish', 'back', 'bath'], 1, 'Look for ck at the end.', 'Back and duck both end with the k sound.'),
+      read(['This duck is in the bath.'])),
+    lesson('ph-qu', 'PH and QU',
+      show('Meet ph and qu', 'Ph often sounds like f. Qu often spells the two sounds at the start of queen, k then w.', ['*ph|one', 'dol|*ph|in', '*qu|een', '*qu|ick']),
+      build('quiz', ['qu', 'i', 'z'], ['p', 'qu', 'z', 'i'], 'A quiz is a game with questions.'),
+      pick('Which word starts like fish?', ['quick', 'phone', 'pink'], 1, 'Try the ph sound.', 'Phone and fish start with the f sound.'),
+      read(['The queen had a quick quiz.']))
+  ] },
+  { id: 'builder', name: 'Word Builder', theme: 'leaf', group: 'words', description: 'Snap letter tiles together to make words.', lessons: [
+    lesson('blends', 'Blend and build',
+      show('Keep both sounds', 'Say each sound in a blend. Start slowly, then slide the sounds together.', ['*bl|ack', '*st|op', '*tr|ip', '*gr|in']),
+      build('stop', ['s', 't', 'o', 'p'], ['p', 's', 'o', 't', 'n'], 'Say s and t in order.'),
+      build('grin', ['g', 'r', 'i', 'n'], ['n', 'l', 'g', 'i', 'r'], 'To grin is to smile wide.'),
+      read(['I can grin on the trip.'])),
+    lesson('doubles', 'Double letters',
+      show('Two of the same letter', 'In these words, two of the same consonant work together to spell one sound.', ['be|*ll', 'me|*ss', 'ra|*bb|it']),
+      build('bell', ['b', 'e', 'll'], ['ss', 'e', 'b', 'll'], 'Use the double l tile at the end.'),
+      read(['A rabbit sat by the bell.'])),
+    lesson('families', 'Word families',
+      show('Change the start', 'Keep ight the same and try a new first sound.', ['l|*ight', 'n|*ight', 'r|*ight']),
+      build('bright', ['b', 'r', 'ight'], ['ight', 'r', 'n', 'b'], 'Bright can mean full of light.'),
+      pick('Which word belongs with light?', ['late', 'sight', 'seat'], 1, 'Look for the same ending.', 'Sight and light both end in ight.'),
+      read(['The light was bright at night.'])),
+    lesson('compounds', 'Put two words together',
+      show('Two words make a new word', 'Read the first word. Read the next word. Then say them together.', ['sun|flower', 'foot|ball']),
+      build('sunset', ['sun', 'set'], ['set', 'sand', 'sun', 'sit'], 'Sunset is when the sun goes down.'),
+      split('raincoat', ['rain', 'coat'], 'A raincoat helps you stay dry in the rain.'),
+      read(['I put on my raincoat.', 'I ran to get the football.'])),
+    lesson('endings', 'Little endings',
+      show('Read the base and the ending', 'Jump stays the same. In these words, s is for what someone does, ing shows it happening and ed shows it already happened.', ['jump|*s', 'jump|*ing', 'jump|*ed']),
+      build('jumped', ['jump', 'ed'], ['ing', 'ed', 'jump', 's'], 'Make the word that tells what happened yesterday.'),
+      show('Ed can sound different', 'Hear ed in jumped, played and rested. Its sound changes, but it still tells about the past.', ['jump|*ed', 'play|*ed', 'rest|*ed']),
+      read(['The frog jumped.', 'Now it is resting.'])),
+    lesson('affixes', 'Change a word’s meaning',
+      show('Add a part at either end', 'Un can mean the opposite. Ful can mean full of. Read the parts together.', ['*un|happy', 'help|*ful', '*un|fair']),
+      build('helpful', ['help', 'ful'], ['un', 'ful', 'help', 'fair'], 'Make a word for someone who gives help.'),
+      pick('Which word means the opposite of fair?', ['helpful', 'happy', 'unfair'], 2, 'Try adding un before fair.', 'Unfair means something is not fair.'),
+      read(['I felt unhappy.', 'My helpful pal sat with me.']))
+  ] },
+  { id: 'silent', name: 'Silent Letter Mystery', theme: 'lavender', group: 'sounds', description: 'Spot the letters that stay quiet.', lessons: [
+    lesson('kn-wr', 'Quiet letters at the start',
+      show('Spot the quiet letters', 'In words like knee, kn spells the n sound. In words like write, wr spells the r sound.', ['*kn|ee', '*wr|ite', '*kn|ot']),
+      quiet('knee', 'k', 'The k is written, but your voice starts with n.'),
+      pick('Which letter stays quiet?', ['w', 'r', 'a'], 0, 'Say wrap. It starts like red.', 'The w stays quiet in wrap.', 'wrap'),
+      build('knot', ['kn', 'o', 't'], ['wr', 'o', 't', 'kn'], 'A knot holds a string or rope together.'),
+      read(['I can tie a knot.', 'I can write my name.'])),
+    lesson('mb', 'A quiet letter at the end',
+      show('Listen at the end', 'At the end of lamb and comb, mb spells the m sound. A lamb is a young sheep.', ['la|*mb', 'co|*mb', 'thu|*mb']),
+      quiet('lamb', 'b', 'Your voice stops after the m sound. The b stays quiet.'),
+      pick('Which letter stays quiet?', ['l', 'm', 'b'], 2, 'Say lamb slowly. It ends like ham.', 'The b stays quiet in lamb.', 'lamb'),
+      read(['I can comb my doll’s hair.']))
+  ] },
+  { id: 'treasure', name: 'Tricky Word Treasure', theme: 'gold', group: 'words', description: 'Find the surprising part of a word.', lessons: [
+    lesson('said', 'Said and one',
+      show('Find the tricky part', 'In said, s and d sound as you expect. Ai is the surprise. It sounds like the e in bed.', ['s|*ai|d', 'b|*e|d']),
+      pick('Which letters are the surprise?', ['s', 'ai', 'd'], 1, 'Listen to the middle of said.', 'Ai spells the short e sound in said.', 'said'),
+      show('One is another surprise', 'One sounds like won. The spelling is different.', ['one', 'won']),
+      read(['“I have one red pen,” said Meg.'])),
+    lesson('could', 'Could, would and should',
+      show('These three words rhyme', 'The ou spells the vowel in put and the l stays quiet. Keep ould together as you read.', ['c|*ould', 'w|*ould', 'sh|*ould']),
+      pick('Which letter stays quiet?', ['c', 'l', 'd'], 1, 'Listen to the end of could. You can hear the d.', 'The l stays quiet in these three words.', 'could'),
+      read(['“Could you help me?” said Sam.', '“I would like to help,” said Meg.']))
+  ] },
+  { id: 'challenge', name: 'Reading Challenge', theme: 'orange', group: 'stories', description: 'Try new words and read with expression.', lessons: [
+    lesson('decode', 'Try a word on your own',
+      show('Look for parts you know', 'Spot a team of letters. Say the parts. Blend them. Try saying the whole word before you tap it.', ['ch|i|m|e', 'f|l|oa|t', 'sh|ar|k']),
+      pick('Read this word. Which one rhymes with it?', ['light', 'bit', 'let'], 0, 'The final e helps i say its name.', 'Kite and light rhyme even though their spellings differ.', 'kite'),
+      split('dishpan', ['dish', 'pan'], 'A dishpan is a tub for washing dishes.'),
+      read(['I can float a little boat in the dishpan.'])),
+    lesson('fluency', 'Make it sound like talking',
+      read(['“Can you see the moon?” asked Jill.', '“Yes!” said Max. “It is big and bright.”'], 'Read slowly for accuracy. Listen, then reread in a talking voice. Let your voice show the question and the excitement.'),
+      pick('Which mark tells you to read a question?', ['.', '!', '?'], 2, 'Look at the end of “Can you see the moon?”', 'A question mark shows someone is asking.'),
+      read(['Max shut the gate.', 'Then he ran to catch up with Jill.'], 'Try “Then he ran” in one smooth group. Pause at the full stop.'))
+  ] },
+  { id: 'practice', name: 'Practice Playground', theme: 'lime', group: 'words', description: 'Play a little mix of things you’ve tried.', lessons: [] },
+  { id: 'warmup', name: 'Alphabet Warm-up', theme: 'ice', group: 'sounds', description: 'A little letter and short-word refresher.', lessons: [
+    lesson('letters', 'Letter shapes',
+      show('Match big and little letters', 'Say the letter names and look at the tall lines and curves.', ['B|b', 'D|d', 'P|p', 'Q|q']),
+      pick('Find the little letter d', ['b', 'd', 'p'], 1, 'Look for a tall line on the right.', 'Little d has its tall line on the right.'),
+      build('map', ['m', 'a', 'p'], ['p', 'n', 'm', 'a'], 'Say the sounds and slide them together.'),
+      read(['I can see a map.']))
+  ] }
+];
+
+export const sequence = [
+  'c/hard-c', 'g/hard-g', 'builder/blends', 'buddies/sh-ch',
+  'buddies/th-ck', 'builder/doubles', 'magic/a-e', 'magic/i-e',
+  'vowels/long', 'vowels/teams', 'vowels/r', 'c/soft-c', 'g/soft-g',
+  'magic/exceptions', 'buddies/ph-qu', 'vowels/glides', 'builder/families',
+  'treasure/said', 'silent/kn-wr', 'silent/mb', 'builder/compounds',
+  'syllables/beats', 'syllables/chunks', 'builder/endings', 'builder/affixes',
+  'treasure/could', 'challenge/decode', 'challenge/fluency', 'stories/kite', 'stories/shell'
+];

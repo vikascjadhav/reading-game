@@ -1,0 +1,484 @@
+import { worlds, sequence } from './content.js';
+import { icon, illustration } from './art.js';
+
+const app = document.querySelector('#app');
+const storageKey = 'wordsprout-v1';
+const worldById = new Map(worlds.map(world => [world.id, world]));
+const lessons = new Map(worlds.flatMap(world =>
+  world.lessons.map(lesson => [`${world.id}/${lesson.id}`, lesson])));
+const filters = { all: 'All activities', sounds: 'Sounds', words: 'Word play', stories: 'Reading' };
+let filter = 'all';
+let progress = { completed: {}, checkpoints: {}, skills: {}, last: null, sound: true, mix: [] };
+
+try {
+  progress = { ...progress, ...JSON.parse(localStorage.getItem(storageKey) || '{}') };
+} catch {
+  // Private browsing can make storage unavailable. Play still works in memory.
+}
+
+let route;
+let stage;
+let returningCard;
+let voice;
+let notice = '';
+const speech = window.speechSynthesis;
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch {
+    // Keep this session playable when browser storage is full or disabled.
+  }
+}
+
+function chooseVoice() {
+  const voices = speech?.getVoices() ?? [];
+  voice = voices.find(item => item.localService && item.lang === 'en-GB')
+    ?? voices.find(item => item.localService && item.lang.startsWith('en'))
+    ?? voices.find(item => item.lang.startsWith('en'));
+}
+
+chooseVoice();
+speech?.addEventListener('voiceschanged', chooseVoice);
+
+function speak(value) {
+  if (!progress.sound) {
+    setNotice('Sound is off. Tap Sound off at the top to turn it on.');
+    return;
+  }
+  if (!speech || typeof SpeechSynthesisUtterance === 'undefined') {
+    setNotice('This browser has no reading voice. You can keep playing.');
+    return;
+  }
+  setNotice('');
+  speech.cancel();
+  const message = new SpeechSynthesisUtterance(value);
+  message.lang = voice?.lang ?? 'en-GB';
+  if (voice) message.voice = voice;
+  message.rate = 0.79;
+  message.addEventListener('error', event => {
+    if (!['canceled', 'interrupted'].includes(event.error)) {
+      setNotice('The reading voice is unavailable. You can keep playing.');
+    }
+  });
+  speech.speak(message);
+}
+
+const escape = value => String(value).replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const joined = word => word.replace(/[|*]/g, '');
+
+function setNotice(value) {
+  notice = value;
+  const output = document.querySelector('#sound-notice');
+  if (output) output.textContent = value;
+}
+
+function clearStage() {
+  stage = { wrong: new Set(), pieces: [], solved: false, changed: false, feedback: '', neededHelp: false, showWord: false };
+}
+
+function button(label, action, symbol, classes = '', extra = '') {
+  return `<button type="button" class="button ${classes}" ${action} ${extra}>${symbol ? icon(symbol) : ''}<span>${escape(label)}</span></button>`;
+}
+
+function listen(value, label = 'Listen', classes = '') {
+  return button(label, `data-say="${escape(value)}"`, 'sound', `listen ${classes}`);
+}
+
+function header() {
+  const stars = Object.keys(progress.completed).length;
+  return `<header class="topbar"><div class="shell top-inner">
+    <a class="brand" href="#" aria-label="WordSprout home">
+      <img src="./assets/sprout.svg" width="43" height="43" alt="">
+      <span>Word<span class="brand-accent">Sprout</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="star-count" aria-label="${stars} ${stars === 1 ? 'star' : 'stars'}">${icon('star')}<span>${stars} <span class="star-label">${stars === 1 ? 'star' : 'stars'}</span></span></span>
+      ${button(progress.sound ? 'Sound on' : 'Sound off', 'data-action="sound"', progress.sound ? 'sound' : 'mute', 'sound-toggle', `aria-pressed="${progress.sound}"`)}
+    </div>
+  </div></header>`;
+}
+
+function recommendation() {
+  return sequence.find(key => !progress.completed[key]) ?? 'practice/mix';
+}
+
+function worldCard(world) {
+  const wins = world.lessons.filter(lesson => progress.completed[`${world.id}/${lesson.id}`]).length;
+  return `<button class="world-card theme-${world.theme}" data-world="${world.id}" type="button">
+    <div class="card-picture">${illustration(world.id)}${wins ? `<span class="card-wins" aria-label="${wins} stars">${icon('star')}${wins}</span>` : ''}</div>
+    <div class="card-info"><h3>${world.name}</h3><p>${world.description}</p></div>
+    <span class="card-play" aria-hidden="true">${icon('play')}</span>
+  </button>`;
+}
+
+function home() {
+  const last = lessons.get(progress.last);
+  const onPractice = progress.last === 'practice/mix' && progress.mix.length > 0;
+  const lastLength = onPractice ? practiceLesson().steps.length : last?.steps.length ?? 0;
+  const resume = progress.last && (progress.checkpoints[progress.last] ?? 0) < lastLength
+    ? progress.last : null;
+  const next = recommendation();
+  const featured = resume ?? next;
+  const featuredName = lessons.get(featured)?.name ?? 'Practice Playground';
+  const backup = featured !== next ? lessons.get(next)?.name ?? 'Practice Playground' : '';
+  const cards = worlds.filter(world => filter === 'all' || world.group === filter);
+  return `<main class="shell home" id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="welcome">
+      <div class="hero-copy">
+        <p class="hero-label">${icon('sparkle')} The reading playground</p>
+        <h1 id="welcome">Small words.<br><em>Big adventures.</em></h1>
+        <p class="hero-description">Play with sounds, crack word clues and read your way through a world of stories.</p>
+        <div class="hero-actions">
+          <a class="button hero-start" href="#play/${featured}">${icon('play')}<span>${resume ? 'Continue learning' : 'Start playing'}</span></a>
+          <a class="button hero-explore" href="#activities" aria-label="Explore activities">${icon('down')}<span>Explore</span></a>
+        </div>
+        <a href="#play/${backup ? next : featured}" class="hero-next">${icon('arrow')} ${escape(backup ? 'Try next · ' + backup : (resume ? 'Keep going · ' : 'Try first · ') + featuredName)}</a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><img src="./assets/book.svg" width="630" height="425" alt="" fetchpriority="high"></div>
+    </section>
+    <section class="activities" id="activities" aria-labelledby="choose" tabindex="-1">
+      <div class="section-top">
+        <div><h2 id="choose">Pick an adventure</h2><p>Tap a card to jump in!</p></div>
+        <div class="filters" role="group" aria-label="Filter activities">
+          ${Object.entries(filters).map(([id, label]) => `<button type="button" data-filter="${id}" aria-pressed="${id === filter}">${label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="card-grid">${cards.map(worldCard).join('')}</div>
+    </section>
+    <footer class="footer"><img src="./assets/sprout.svg" width="25" height="25" alt=""><span>WordSprout</span></footer>
+  </main>`;
+}
+
+function makeMix() {
+  const played = [...lessons.keys()].filter(key => progress.skills[key]);
+  played.sort((a, b) => {
+    const first = progress.skills[a];
+    const second = progress.skills[b];
+    return second.misses - first.misses || first.time - second.time;
+  });
+  return [...new Set([...played, 'c/hard-c', 'magic/a-e', 'buddies/sh-ch', 'vowels/short'])].slice(0, 4);
+}
+
+function practiceLesson() {
+  if (!progress.mix.length) {
+    progress.mix = makeMix();
+    save();
+  }
+  let steps = progress.mix.flatMap(key => {
+    const options = lessons.get(key)?.steps ?? [];
+    const item = options.find(step => step.type === 'pick') ?? options.find(step => step.type === 'build');
+    return item ? [{ ...item, skill: key }] : [];
+  });
+  if (!steps.length) {
+    progress.mix = makeMix();
+    steps = progress.mix.map(key => ({ ...lessons.get(key).steps.find(step => ['pick', 'build'].includes(step.type)), skill: key }));
+  }
+  return { id: 'mix', name: 'A little bit of everything', steps };
+}
+
+function resolve() {
+  const [, worldId, lessonId] = location.hash.match(/^#play\/([a-z]+)(?:\/([a-z0-9-]+))?$/) ?? [];
+  const world = worldById.get(worldId);
+  if (!world) return { type: 'home' };
+  if (!lessonId) return { type: 'collection', world };
+  const key = `${world.id}/${lessonId}`;
+  const lesson = key === 'practice/mix' ? practiceLesson() : lessons.get(key);
+  if (!lesson) return { type: 'collection', world };
+  const stored = progress.checkpoints[key] ?? 0;
+  const index = Math.min(lesson.steps.length, Math.max(0, stored));
+  return { type: 'play', world, lesson, key, index };
+}
+
+function collection({ world }) {
+  const list = world.id === 'practice' ? [{ id: 'mix', name: 'Play a practice mix' }] : world.lessons;
+  return `<main class="shell activity" id="main" tabindex="-1"><div class="activity-nav">
+    <a class="button" href="#">${icon('home')} Home</a>
+  </div>
+  <section class="collection theme-${world.theme}"><div>
+    <h1 tabindex="-1" data-heading>${world.name}</h1><p>${world.description}</p>
+  </div>${illustration(world.id)}</section>
+  <div class="lesson-grid">${list.map(lesson => {
+    const key = `${world.id}/${lesson.id}`;
+    return `<a href="#play/${key}" class="lesson-link theme-${world.theme}">${icon(progress.completed[key] ? 'star' : 'play')} ${lesson.name} ${icon('arrow')}</a>`;
+  }).join('')}</div></main>`;
+}
+
+const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud' };
+
+function patternWord(word) {
+  const parts = word.split('|');
+  return `<button class="pattern-word" type="button" data-say="${escape(joined(word))}" aria-label="Hear ${escape(joined(word))}">
+    <span aria-hidden="true">${parts.map(part => part.startsWith('*')
+      ? `<span class="marked">${escape(part.slice(1))}</span>` : escape(part)).join('')}</span>${icon('sound')}
+  </button>`;
+}
+
+function stepContent(step) {
+  switch (step.type) {
+    case 'show':
+      return `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>
+        ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
+    case 'pick':
+      return `${step.word ? `<div class="target-word">${step.word}</div>${listen(step.word, 'Hear the word')}` : listen(step.title, 'Hear the question')}
+        <div class="choice-row">${step.options.map((option, index) => {
+          const wrong = stage.wrong.has(index);
+          const correct = stage.solved && index === step.answer;
+          return `<button type="button" class="choice ${wrong ? 'wrong' : ''} ${correct ? 'correct' : ''}" data-choice="${index}" ${stage.solved || wrong ? 'disabled' : ''}>${escape(option)}${correct ? icon('check') : ''}</button>`;
+        }).join('')}</div>`;
+    case 'change': {
+      const word = stage.changed ? step.base + step.ending : step.base;
+      return `<div class="transform-word ${stage.changed ? 'is-changed' : ''}">
+        <span aria-label="${word}">${[...step.base].map((char, i) => `<span class="${i === 1 ? 'vowel' : ''}">${char}</span>`).join('')}${stage.changed ? '<span class="final-e">e</span>' : ''}</span>
+        <button type="button" class="letter-tile magic-tile" data-action="change" aria-label="${stage.changed ? 'Remove final e' : 'Add final e'}">${stage.changed ? '− e' : '+ e'}</button>
+      </div>${listen(word, 'Hear this word')}`;
+    }
+    case 'quiet':
+      return `${listen(step.word, 'Hear the word')}
+        <div class="tile-bank quiet-bank" aria-label="Letters in ${escape(step.word)}">${[...step.word].map(char =>
+          `<button type="button" class="letter-tile ${stage.solved && char === step.letter ? 'faded-letter' : ''}" data-quiet="${escape(char)}" ${stage.solved ? 'disabled' : ''}>${escape(char)}</button>`).join('')}</div>`;
+    case 'build':
+      return `<div class="word-tools">${listen(step.word, 'Hear the word')}
+        ${button(stage.showWord ? 'Hide word' : 'Show word', 'data-action="show-word"', 'book', '', `aria-expanded="${stage.showWord}" aria-controls="build-model"`)}
+        </div><p class="build-model" id="build-model" ${stage.showWord ? '' : 'hidden'}>${escape(step.word)}</p>
+        <div class="build-slots" aria-label="${stage.solved ? 'Built word' : 'Word slots'}">${step.pieces.map((_, index) =>
+          `<span class="build-slot ${stage.pieces.length === index + 1 ? 'snapped' : ''}">${escape(stage.pieces[index] ?? ' ')}</span>`).join('')}</div>
+        <div class="tile-bank">${step.bank.map(piece => `<button type="button" class="letter-tile" data-tile="${escape(piece)}" ${stage.solved ? 'disabled' : ''}>${escape(piece)}</button>`).join('')}</div>
+        ${button('Start again', 'data-action="retry"', 'replay', 'small-button')}`;
+    case 'split':
+      return `<div class="target-word ${stage.solved ? 'join-word' : ''}">${escape(step.word)}</div>
+        <div class="tile-bank chunk-bank">${step.pieces.map((piece, index) =>
+          `<button type="button" class="letter-tile ${index < stage.pieces.length ? 'collected' : ''}" data-part="${index}" ${index < stage.pieces.length ? 'disabled' : ''}>${escape(piece)}</button>`).join('')}</div>
+        ${listen(step.word, 'Hear the whole word')}`;
+    case 'read':
+      return `<div class="reading-text">${step.lines.map(line =>
+        `<p><span>${escape(line)}</span><button class="line-audio" type="button" data-say="${escape(line)}" aria-label="Hear ${escape(line)}">${icon('sound')}</button></p>`).join('')}</div>
+        ${listen(step.lines.join(' '), 'Hear it all')}`;
+    default:
+      return '';
+  }
+}
+
+function nextLesson({ world, lesson, key }) {
+  const index = world.lessons.indexOf(lesson);
+  const sibling = world.lessons[index + 1];
+  if (index >= 0 && sibling && !progress.completed[`${world.id}/${sibling.id}`]) {
+    const orderedNext = recommendation();
+    if (orderedNext === `${world.id}/${sibling.id}`) return orderedNext;
+  }
+  const next = recommendation();
+  return next === key ? '' : next;
+}
+
+function activity(current) {
+  const { world, lesson, index } = current;
+  const length = lesson.steps.length;
+  const step = lesson.steps[index];
+  const done = !step;
+  const allowed = done || !['pick', 'change', 'quiet', 'build', 'split'].includes(step.type) || stage.solved;
+  const next = done ? nextLesson(current) : '';
+  return `<main class="shell activity theme-${world.theme}" id="main" tabindex="-1">
+    <nav class="activity-nav" aria-label="Activity navigation">
+      <a class="button" href="#">${icon('home')} Home</a>
+      <a class="button" href="#play/${world.id}">${icon('book')} Lessons</a>
+    </nav>
+    <div class="activity-banner"><div><p>${world.name}</p><h1>${lesson.name}</h1></div>${illustration(world.id)}</div>
+    <div class="progress" aria-label="Step ${Math.min(index + 1, length)} of ${length}">
+      <div class="progress-track" aria-hidden="true">${lesson.steps.map((_, i) => `<span class="${i < index ? 'complete' : ''} ${i === index ? 'current' : ''}"></span>`).join('')}</div>
+      <span>${done ? 'All done!' : `${index + 1} of ${length}`}</span>
+    </div>
+    <section class="stage ${done ? 'celebrate' : ''}" aria-labelledby="stage-title">
+      ${done ? `<div class="celebration-star">${icon('star')}</div>
+        <h2 id="stage-title" data-heading tabindex="-1">You did it!</h2>
+        <p class="stage-note">${world.id === 'practice' ? 'You gave your reading skills a workout.' : 'A star for finishing this lesson.'}</p>
+        <div class="completion-actions">${button('Play again', 'data-action="replay"', 'replay')}
+        ${next ? `<a class="button primary" href="#play/${next}">Try next ${icon('arrow')}</a>` : '<a class="button primary" href="#">Back to play</a>'}</div>`
+        : `<p class="step-label">${stepLabel[step.type]}</p>
+          <h2 id="stage-title" data-heading tabindex="-1">${step.title}</h2>
+          ${step.type === 'quiet' ? '<p class="stage-note">Listen to the word. Which letter can you see and never hear here?</p>'
+            : step.note ? `<p class="stage-note">${step.type === 'change' ? 'Say the word. Add an e. What sound changes?' : step.note}</p>` : ''}
+          ${stepContent(step)}
+          <p class="feedback ${stage.solved ? 'success' : ''}" tabindex="-1" role="status">${escape(stage.feedback)}</p>
+          <div class="step-actions">
+            ${index > 0 ? button('Back', 'data-action="back"', 'back') : `<a class="button" href="#play/${world.id}">${icon('back')} Back</a>`}
+            ${button(index === length - 1 ? 'Finish' : 'Next', 'data-action="next"', 'arrow', 'primary', allowed ? '' : 'disabled')}
+          </div>`}
+    </section>
+  </main>`;
+}
+
+function render(target, resetScroll = false) {
+  const screen = route.type === 'home' ? home() : route.type === 'collection' ? collection(route) : activity(route);
+  app.innerHTML = `${header()}${screen}<p class="sound-notice" id="sound-notice" role="status">${escape(notice)}</p>`;
+  if (resetScroll) window.scrollTo(0, 0);
+  if (target) document.querySelector(target)?.focus({ preventScroll: true });
+}
+
+function navigate() {
+  const hash = location.hash;
+  if ((hash === '#activities' || hash === '#main') && route?.type === 'home') {
+    document.querySelector(hash)?.focus({ preventScroll: true });
+    return;
+  }
+  speech?.cancel();
+  notice = '';
+  route = resolve();
+  clearStage();
+  if (route.type === 'play' && route.index < route.lesson.steps.length) {
+    progress.last = route.key;
+    save();
+  }
+  const fallback = route.type === 'home' ? '#main' : '[data-heading]';
+  const backTo = route.type === 'home' && returningCard ? `[data-world="${returningCard}"]` : fallback;
+  render(backTo, backTo === fallback);
+  if (backTo !== fallback) document.querySelector(backTo)?.scrollIntoView({ block: 'nearest' });
+  if (hash === '#activities' || hash === '#main') {
+    document.querySelector(hash)?.scrollIntoView();
+  }
+}
+
+function record(step, wrong) {
+  const key = step.skill ?? route.key;
+  const entry = progress.skills[key] ?? { misses: 0, time: 0 };
+  if (wrong) {
+    entry.misses += 1;
+    stage.neededHelp = true;
+  } else if (!stage.neededHelp) {
+    entry.misses = Math.max(0, entry.misses - 1);
+  }
+  entry.time = Date.now();
+  progress.skills[key] = entry;
+  save();
+}
+
+function move(index) {
+  speech?.cancel();
+  route.index = index;
+  progress.checkpoints[route.key] = index;
+  if (index === route.lesson.steps.length && route.world.id !== 'practice') {
+    progress.completed[route.key] = true;
+  }
+  save();
+  clearStage();
+  render('[data-heading]');
+  document.querySelector('.progress')?.scrollIntoView({ block: 'nearest' });
+}
+
+function playAgain() {
+  if (route.world.id === 'practice') {
+    progress.mix = [];
+    route.lesson = practiceLesson();
+  }
+  progress.last = route.key;
+  move(0);
+}
+
+app.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) {
+    if (event.target.closest('a.brand, .activity-nav a[href="#"]')) returningCard ??= route.world?.id;
+    return;
+  }
+  const { world, filter: category, action, say, tile, part, quiet, choice: answer } = button.dataset;
+  if (say) return speak(say);
+  if (world) {
+    returningCard = world;
+    const selected = worldById.get(world);
+    const available = selected.lessons.find(lesson => !progress.completed[`${world}/${lesson.id}`]);
+    const key = progress.last?.startsWith(`${world}/`) && !progress.completed[progress.last]
+      ? progress.last : available ? `${world}/${available.id}`
+      : world === 'practice' ? 'practice/mix' : world;
+    location.hash = `play/${key}`;
+    return;
+  }
+  if (category) {
+    filter = category;
+    render(`[data-filter="${filter}"]`);
+    return;
+  }
+  if (action === 'sound') {
+    progress.sound = !progress.sound;
+    speech?.cancel();
+    setNotice('');
+    save();
+    render('[data-action="sound"]');
+    return;
+  }
+  if (route.type !== 'play') return;
+  const step = route.lesson.steps[route.index];
+  if (action === 'back') return move(route.index - 1);
+  if (action === 'next') return move(route.index + 1);
+  if (action === 'replay') return playAgain();
+  if (action === 'show-word') {
+    stage.showWord = !stage.showWord;
+    stage.neededHelp ||= stage.showWord;
+    render('[data-action="show-word"]');
+    return;
+  }
+  if (action === 'retry') {
+    clearStage();
+    render('[data-tile]');
+    return;
+  }
+  if (action === 'change') {
+    stage.changed = !stage.changed;
+    stage.solved ||= stage.changed;
+    stage.feedback = stage.changed ? step.note : 'Back to the first word.';
+    if (stage.changed) record(step, false);
+    render('[data-action="change"]');
+    speak(step.base + (stage.changed ? step.ending : ''));
+    return;
+  }
+  if (quiet !== undefined) {
+    stage.solved = quiet === step.letter;
+    stage.feedback = stage.solved ? step.note : 'Try another letter. Listen to the word again.';
+    record(step, !stage.solved);
+    render(stage.solved ? '[data-action="next"]' : `[data-quiet="${CSS.escape(quiet)}"]`);
+    if (stage.solved && progress.sound) speak(step.word);
+    return;
+  }
+  if (answer !== undefined) {
+    const index = Number(answer);
+    stage.solved = index === step.answer;
+    if (!stage.solved) stage.wrong.add(index);
+    stage.feedback = stage.solved ? step.success : `Try another. ${step.hint}`;
+    record(step, !stage.solved);
+    render(stage.solved ? '[data-action="next"]' : '[data-choice]:enabled');
+    return;
+  }
+  if (tile !== undefined || part !== undefined) {
+    const index = stage.pieces.length;
+    const correct = tile !== undefined ? tile === step.pieces[index] : Number(part) === index;
+    if (correct) stage.pieces.push(step.pieces[index]);
+    stage.solved = stage.pieces.length === step.pieces.length;
+    if (!correct || stage.solved) record(step, !correct);
+    stage.feedback = stage.solved ? `You made ${step.word}!` : correct ? '' : 'Try a different part next.';
+    render(stage.solved ? '[data-action="next"]' : part !== undefined ? '[data-part]:enabled' : `[data-tile="${CSS.escape(tile)}"]`);
+    if (stage.solved && progress.sound) speak(step.word);
+  }
+});
+
+app.addEventListener('pointermove', event => {
+  const hero = event.target.closest('.hero');
+  if (!hero || event.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = hero.getBoundingClientRect();
+  hero.style.setProperty('--move-x', `${(event.clientX - box.left - box.width / 2) / 36}px`);
+  hero.style.setProperty('--move-y', `${(event.clientY - box.top - box.height / 2) / 32}px`);
+});
+
+app.addEventListener('pointerout', event => {
+  const hero = event.target.closest('.hero');
+  if (!hero || hero.contains(event.relatedTarget)) return;
+  hero.style.removeProperty('--move-x');
+  hero.style.removeProperty('--move-y');
+});
+
+window.addEventListener('hashchange', navigate);
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  const main = document.querySelector('#main');
+  main.focus();
+  main.scrollIntoView();
+});
+navigate();
