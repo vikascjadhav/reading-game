@@ -1,6 +1,7 @@
 # Local dependencies and generated output
 node_modules/
 dist/
+_site/
 coverage/
 playwright-report/
 test-results/

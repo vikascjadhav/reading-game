@@ -8,7 +8,7 @@ From the repository root, run `python -m http.server 8765` and open [localhost:8
 
 ## Deploy to GitHub Pages
 
-Push the files to the target repository. In **Settings → Pages**, choose **Deploy from a branch**, select the branch with the app, and select **/ (root)**. The relative asset paths and hash routes work from the published project URL. No build step, dependencies, backend or secrets are required.
+The included workflow publishes the static files on pushes to `main`. To set up a fork, choose **GitHub Actions** in **Settings → Pages**, then run **Deploy WordSprout to GitHub Pages** in **Actions** or push to `main`. The relative asset paths and hash routes work from the published project URL. No build step, dependencies, backend or project secrets are required.
 
 Progress, review history and the sound preference are saved in browser storage for that site. Pronunciation uses the browser’s speech synthesis and prefers a local English voice. Available voices and accents vary by browser and device. The app works with sound turned off. Illustrations and fonts are bundled locally, and motion respects the device’s reduced-motion preference. Font licenses are included in `assets/`.
 
