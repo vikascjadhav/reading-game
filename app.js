@@ -76,7 +76,7 @@ function setNotice(value) {
 }
 
 function clearStage() {
-  stage = { wrong: new Set(), pieces: [], solved: false, changed: false, feedback: '', neededHelp: false, showWord: false };
+  stage = { wrong: new Set(), pieces: [], matched: new Set(), selected: null, solved: false, changed: false, feedback: '', neededHelp: false, showWord: false };
 }
 
 function button(label, action, symbol, classes = '', extra = '') {
@@ -197,7 +197,8 @@ function rulesPage() {
 }
 
 function makeMix() {
-  const played = [...lessons.keys()].filter(key => progress.skills[key]);
+  const played = [...lessons.keys()].filter(key => progress.skills[key]
+    && lessons.get(key)?.steps.some(step => ['pick', 'build'].includes(step.type)));
   played.sort((a, b) => {
     const first = progress.skills[a];
     const second = progress.skills[b];
@@ -250,10 +251,10 @@ function collection({ world }) {
   <div class="lesson-grid">${list.map(lesson => {
     const key = `${world.id}/${lesson.id}`;
     return `<a href="#play/${key}" class="lesson-link theme-${world.theme}">${icon(progress.completed[key] ? 'star' : 'play')} ${lesson.name} ${icon('arrow')}</a>`;
-  }).join('')}</div></main>`;
+  }).join('')}</div>${world.id === 'pairing' ? `<div class="pairing-restart">${button('Start pairing again', 'data-action="reset-pairing"', 'replay', 'primary')}</div>` : ''}</main>`;
 }
 
-const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud' };
+const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud', match: 'Pair it up', animate: 'Watch it move' };
 
 function ruleCard(readingRule) {
   if (!readingRule) return '';
@@ -320,6 +321,29 @@ function stepContent(step) {
       return `${ruleCard(readingRule)}<div class="reading-text">${step.lines.map(line =>
         `<p><span>${escape(line)}</span><button class="line-audio" type="button" data-say="${escape(line)}" aria-label="Hear ${escape(line)}">${icon('sound')}</button></p>`).join('')}</div>
         ${listen(step.lines.join(' '), 'Hear it all')}`;
+    case 'match': {
+      const lane = (side, pairs) => `<div class="pair-lane"><h3>${side === 'left' ? 'Word' : 'Find its match'}</h3>
+        ${pairs.map(pair => {
+          const word = pair[side];
+          const id = `${pair.id}-${side}`;
+          const selected = stage.selected?.id === id;
+          const matched = stage.matched.has(pair.id);
+          return `<button type="button" class="match-card ${selected ? 'selected' : ''} ${matched ? 'matched' : ''}" data-match-card="${id}" data-match-pair="${pair.id}" data-match-word="${word}" data-match-side="${side}" ${matched ? 'disabled' : ''} aria-label="${matched ? 'Matched' : `Choose ${word} from the ${side === 'left' ? 'word' : 'match'} lane`}">${escape(word)}</button>`;
+        }).join('')}</div>`;
+      return `<p class="stage-note match-instruction">Read a word. Then connect it to its sound twin.</p>
+        <div class="pair-board" data-pair-board role="group" aria-label="Connect words that share a vowel team">
+          <svg class="pair-lines" data-pair-lines aria-hidden="true" focusable="false"></svg>
+          ${lane('left', step.pairs)}${lane('right', [...step.pairs].reverse())}
+        </div>`;
+    }
+    case 'animate':
+      return `<div class="motion-scene ${stage.solved ? 'played' : ''}" aria-label="${stage.solved ? `${step.parts.join(' and ')} make ${step.word}` : 'Word parts ready to join'}">
+          <span class="motion-orb" aria-hidden="true"></span>
+          <span class="motion-part first-part">${escape(step.parts[0])}</span><span class="motion-plus" aria-hidden="true">+</span>
+          <span class="motion-part second-part">${escape(step.parts[1])}</span>
+          <span class="motion-result" aria-hidden="true">${escape(step.word)}</span>
+        </div>
+        ${button(stage.solved ? 'Play the word again' : 'Make the word', 'data-action="animate"', stage.solved ? 'replay' : 'sparkle', 'motion-button')}`;
     default:
       return '';
   }
@@ -341,13 +365,14 @@ function activity(current) {
   const length = lesson.steps.length;
   const step = lesson.steps[index];
   const done = !step;
-  const allowed = done || !['pick', 'change', 'quiet', 'build', 'split'].includes(step.type) || stage.solved;
+  const allowed = done || !['pick', 'change', 'quiet', 'build', 'split', 'match', 'animate'].includes(step.type) || stage.solved;
   const feedback = stage.feedback || (!stage.solved && step.type === 'pick' ? 'Tap an answer before Next.' : '');
   const next = done ? nextLesson(current) : '';
   return `<main class="shell activity theme-${world.theme}" id="main" tabindex="-1">
     <nav class="activity-nav" aria-label="Activity navigation">
       <a class="button" href="#">${icon('home')} Home</a>
       <a class="button" href="#play/${world.id}">${icon('book')} Lessons</a>
+      ${world.id === 'pairing' ? button('Start over', 'data-action="reset-pairing"', 'replay', 'small-button') : ''}
     </nav>
     <div class="activity-banner"><div><p>${world.name}</p><h1>${lesson.name}</h1></div>${illustration(world.id)}</div>
     <div class="progress" aria-label="Step ${Math.min(index + 1, length)} of ${length}">
@@ -378,9 +403,50 @@ function render(target, resetScroll = false) {
   const screen = route.type === 'home' ? home() : route.type === 'rules' ? rulesPage()
     : route.type === 'collection' ? collection(route) : activity(route);
   app.innerHTML = `${header()}${screen}<p class="sound-notice" id="sound-notice" role="status">${escape(notice)}</p>`;
+  drawPairLines();
   if (resetScroll) window.scrollTo(0, 0);
   if (target) document.querySelector(target)?.focus({ preventScroll: true });
 }
+
+function drawPairLines() {
+  const board = app.querySelector('[data-pair-board]');
+  const svg = board?.querySelector('[data-pair-lines]');
+  if (!board || !svg || route?.type !== 'play') return;
+  const bounds = board.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+  svg.replaceChildren();
+  const step = route.lesson.steps[route.index];
+  step.pairs.forEach((pair, index) => {
+    if (!stage.matched.has(pair.id)) return;
+    const start = board.querySelector(`[data-match-card="${CSS.escape(`${pair.id}-left`)}"]`)?.getBoundingClientRect();
+    const end = board.querySelector(`[data-match-card="${CSS.escape(`${pair.id}-right`)}"]`)?.getBoundingClientRect();
+    if (!start || !end) return;
+    const x1 = start.right - bounds.left;
+    const y1 = start.top + start.height / 2 - bounds.top;
+    const x2 = end.left - bounds.left;
+    const y2 = end.top + end.height / 2 - bounds.top;
+    const middle = (x1 + x2) / 2;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', `M ${x1} ${y1} C ${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', ['#7b4bc2', '#e18540', '#318a77'][index % 3]);
+    line.setAttribute('stroke-width', '5');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('class', 'pair-connection');
+    svg.append(line);
+    [ [x1, y1], [x2, y2] ].forEach(([cx, cy]) => {
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', String(cx));
+      dot.setAttribute('cy', String(cy));
+      dot.setAttribute('r', '5');
+      dot.setAttribute('fill', line.getAttribute('stroke'));
+      svg.append(dot);
+    });
+  });
+}
+
+window.addEventListener('resize', drawPairLines);
 
 function navigate() {
   const hash = location.hash;
@@ -436,6 +502,7 @@ function move(index) {
 }
 
 function playAgain() {
+  if (route.world.id === 'pairing') return resetPairing();
   if (route.world.id === 'practice') {
     progress.mix = [];
     route.lesson = practiceLesson();
@@ -444,13 +511,55 @@ function playAgain() {
   move(0);
 }
 
+function resetPairing() {
+  for (const key of lessons.keys()) {
+    if (!key.startsWith('pairing/')) continue;
+    delete progress.completed[key];
+    delete progress.checkpoints[key];
+    delete progress.skills[key];
+  }
+  progress.last = 'pairing/sound-twins';
+  returningCard = 'pairing';
+  save();
+  const destination = '#play/pairing/sound-twins';
+  if (location.hash === destination) navigate();
+  else location.hash = destination;
+}
+
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) {
     if (event.target.closest('a.brand, .activity-nav a[href="#"]')) returningCard ??= route.world?.id;
     return;
   }
-  const { world, filter: category, action, say, tile, part, quiet, choice: answer } = button.dataset;
+  const { world, filter: category, action, say, tile, part, quiet, choice: answer, matchCard, matchPair, matchWord, matchSide } = button.dataset;
+  if (matchCard !== undefined && route?.type === 'play') {
+    const step = route.lesson.steps[route.index];
+    if (step?.type !== 'match') return;
+    speak(matchWord);
+    if (stage.matched.has(matchPair)) return;
+    const current = { id: matchCard, pair: matchPair, side: matchSide };
+    if (!stage.selected || stage.selected.side === matchSide) {
+      stage.selected = current;
+      stage.feedback = 'Now connect it to a word in the other lane.';
+      render(`[data-match-card="${CSS.escape(matchCard)}"]`);
+      return;
+    }
+    if (stage.selected.pair === matchPair) {
+      stage.matched.add(matchPair);
+      stage.selected = null;
+      stage.solved = stage.matched.size === step.pairs.length;
+      stage.feedback = stage.solved ? 'You found all the sound twins!' : 'A match! Find another pair.';
+      record(step, false);
+      render(stage.solved ? '[data-action="next"]' : '[data-match-card]:not(:disabled)');
+      return;
+    }
+    stage.selected = current;
+    stage.feedback = 'That pair does not match. Try another connection.';
+    record(step, true);
+    render(`[data-match-card="${CSS.escape(matchCard)}"]`);
+    return;
+  }
   if (say) return speak(say.replaceAll('·', ',').replaceAll('→', ' becomes '));
   if (world) {
     returningCard = world;
@@ -475,6 +584,10 @@ app.addEventListener('click', event => {
     render('[data-action="sound"]');
     return;
   }
+  if (action === 'reset-pairing') {
+    resetPairing();
+    return;
+  }
   if (route.type !== 'play') return;
   const step = route.lesson.steps[route.index];
   if (action === 'back') return move(route.index - 1);
@@ -489,6 +602,19 @@ app.addEventListener('click', event => {
   if (action === 'retry') {
     clearStage();
     render('[data-tile]');
+    return;
+  }
+  if (action === 'animate' && step.type === 'animate') {
+    if (stage.solved) {
+      render('[data-action="animate"]');
+      speak(`${step.parts.join('. ')}. ${step.word}.`);
+      return;
+    }
+    stage.solved = true;
+    stage.feedback = `${step.parts.join(' and ')} make ${step.word}!`;
+    record(step, false);
+    render('[data-action="animate"]');
+    speak(`${step.parts.join('. ')}. ${step.word}.`);
     return;
   }
   if (action === 'change') {

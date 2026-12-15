@@ -300,6 +300,68 @@ export const worlds = [
       pick('Which mark tells you to read a question?', ['.', '!', '?'], 2, 'Look at the end of “Can you see the moon?”', 'A question mark shows someone is asking.'),
       read(['Max shut the gate.', 'Then he ran to catch up with Jill.'], 'Try “Then he ran” in one smooth group. Pause at the full stop.'))
   ] },
+  { id: 'pairing', name: 'Pairing Pals', theme: 'ice', group: 'words', description: 'Match words that share a spelling sound.', lessons: [
+    lesson('sound-twins', 'Find the sound twins',
+      { type: 'match', title: 'Match these vowel teams', note: 'Read each word. Connect words with the same vowel team.', pairs: [
+        { id: 'ai', left: 'rain', right: 'train' },
+        { id: 'oa', left: 'boat', right: 'float' },
+        { id: 'ee', left: 'seed', right: 'green' }
+      ] },
+      { type: 'match', title: 'Find the ai team', note: 'Connect words with the ai team. It often spells long a.', pairs: [
+        { id: 'ai-tail', left: 'tail', right: 'mail' },
+        { id: 'ai-paint', left: 'paint', right: 'chain' },
+        { id: 'ai-brain', left: 'brain', right: 'train' }
+      ] },
+      { type: 'match', title: 'Find the oa team', note: 'Connect words with oa. It often spells long o.', pairs: [
+        { id: 'oa-road', left: 'road', right: 'toad' },
+        { id: 'oa-coast', left: 'coast', right: 'roast' },
+        { id: 'oa-goat', left: 'goat', right: 'float' }
+      ] },
+      { type: 'match', title: 'Find the ee team', note: 'Connect words with ee. It often spells long e.', pairs: [
+        { id: 'ee-feet', left: 'feet', right: 'sheet' },
+        { id: 'ee-sleep', left: 'sleep', right: 'cheep' },
+        { id: 'ee-been', left: 'green', right: 'queen' }
+      ] },
+      { type: 'match', title: 'Meet the sh team', note: 'Connect words with sh. The two letters make one sound.', pairs: [
+        { id: 'sh-ship', left: 'ship', right: 'shop' },
+        { id: 'sh-shed', left: 'shed', right: 'shut' },
+        { id: 'sh-fish', left: 'fish', right: 'dish' }
+      ] },
+      { type: 'match', title: 'Meet the ch team', note: 'Connect words with ch. The two letters often make one sound.', pairs: [
+        { id: 'ch-chin', left: 'chin', right: 'chop' },
+        { id: 'ch-chat', left: 'chat', right: 'chip' },
+        { id: 'ch-rich', left: 'rich', right: 'much' }
+      ] },
+      { type: 'match', title: 'Find ck at the end', note: 'Connect words that end with ck. The letters work as a team.', pairs: [
+        { id: 'ck-duck', left: 'duck', right: 'neck' },
+        { id: 'ck-pack', left: 'pack', right: 'back' },
+        { id: 'ck-sick', left: 'sick', right: 'lock' }
+      ] },
+      { type: 'match', title: 'Find the igh team', note: 'Connect words with igh. It often spells long i.', pairs: [
+        { id: 'igh-light', left: 'light', right: 'night' },
+        { id: 'igh-right', left: 'right', right: 'bright' },
+        { id: 'igh-high', left: 'high', right: 'sigh' }
+      ] },
+      { type: 'match', title: 'Find the a-e clue', note: 'Connect words with a consonant between a and quiet e.', pairs: [
+        { id: 'ae-cake', left: 'cake', right: 'lake' },
+        { id: 'ae-game', left: 'game', right: 'name' },
+        { id: 'ae-shape', left: 'shape', right: 'tape' }
+      ] },
+      { type: 'match', title: 'Find the ar sound', note: 'Connect words with ar. The r changes the vowel sound.', pairs: [
+        { id: 'ar-farm', left: 'farm', right: 'park' },
+        { id: 'ar-star', left: 'star', right: 'car' },
+        { id: 'ar-card', left: 'card', right: 'hard' }
+      ] },
+      { type: 'match', title: 'Spot the ing ending', note: 'Connect words that end with ing. Read the whole word, too.', pairs: [
+        { id: 'ing-jump', left: 'jumping', right: 'hopping' },
+        { id: 'ing-look', left: 'looking', right: 'cooking' },
+        { id: 'ing-read', left: 'reading', right: 'feeding' }
+      ] }
+  ] },
+  { id: 'motion', name: 'Word Flow Studio', theme: 'lilac', group: 'words', description: 'Watch little word parts join and make a big word.', lessons: [
+    lesson('sunflower', 'Make a sunflower',
+      { type: 'animate', title: 'Slide the word parts together', note: 'Read each part. Tap the button and watch them join.', parts: ['sun', 'flower'], word: 'sunflower' })
+  ] },
   { id: 'practice', name: 'Practice Playground', theme: 'lime', group: 'words', description: 'Play a little mix of things you’ve tried.', lessons: [] },
   { id: 'warmup', name: 'Alphabet Warm-up', theme: 'ice', group: 'sounds', description: 'A little letter and short-word refresher.', lessons: [
     lesson('letters', 'Letter shapes',

@@ -106,7 +106,7 @@ h1,h2,h3,p{margin:0}
 .footer{display:flex;justify-content:center;align-items:center;gap:7px;padding:39px 0 31px;color:var(--muted);font:700 16px var(--title)}
 
 .activity{max-width:950px;padding-block:25px 45px}
-.activity-nav{display:flex;gap:10px;margin-bottom:17px}
+.activity-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:17px}
 .activity-nav .button svg{width:21px;height:21px}
 .activity-banner,.collection{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;border-radius:26px;border:1px solid var(--edge);background:var(--wash);padding:18px 30px;min-height:135px}
 .activity-banner p{font-size:16px;font-weight:700;color:var(--accent)}
@@ -122,6 +122,35 @@ h1,h2,h3,p{margin:0}
 .stage h2{font:760 clamp(29px,4.7vw,50px)/1.06 var(--title);letter-spacing:-.035em}
 .stage-note{max-width:640px;line-height:1.43;margin:13px auto 16px;font-size:clamp(18px,2.4vw,23px);color:#4c405d}
 .pattern-row,.choice-row,.tile-bank,.build-slots{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-block:18px}
+.match-instruction{margin-top:16px}
+.pair-board{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,8vw,90px);width:min(100%,720px);margin:21px auto 15px}
+.pair-lines{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pair-connection{animation:line-draw .32s ease-out both}
+.pair-lane{position:relative;z-index:2;display:grid;align-content:start;gap:12px;min-width:0}
+.pair-lane h3{min-height:35px;color:#55456e;font:750 clamp(16px,2.2vw,20px)/1.2 var(--title)}
+.match-card{min-width:0;min-height:78px;border:2px solid #80b9ce;border-radius:20px;background:linear-gradient(145deg,#fff,#e5f7ff);box-shadow:0 4px 0 #80b9ce;color:#245f73;font:750 clamp(24px,4vw,40px)/1.15 var(--title);transition:transform .18s,background .2s,box-shadow .2s}
+.match-card:hover:not(:disabled){transform:translateY(-3px) rotate(-1deg)}
+.match-card.selected{background:#fff1a5;border-color:#d6a637;box-shadow:0 4px 0 #d6a637;transform:scale(1.035)}
+.match-card.matched{background:#ddf5d8;border-color:#82b878;box-shadow:0 3px 0 #82b878;color:#315e31;animation:pop .3s cubic-bezier(.2,1.5,.42,1)}
+.match-card:disabled{cursor:default}
+.motion-scene{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3vw,28px);width:min(100%,760px);min-height:220px;margin:18px auto 10px;overflow:hidden;border-radius:34px;background:linear-gradient(135deg,#fff9dc,#f3eaff 58%,#def6f5)}
+.motion-orb{position:absolute;z-index:-1;width:min(65vw,440px);height:175px;border-radius:38% 62% 57% 43%/49% 40% 60% 51%;background:radial-gradient(ellipse at 35% 30%,#fff7b8,#ffc4dc 55%,#c9b6f5);opacity:.8;animation:orb-float 4s ease-in-out infinite alternate}
+.motion-part{display:inline-flex;align-items:center;justify-content:center;min-height:75px;padding:7px clamp(12px,3vw,25px);border:2px solid #a18bc8;border-radius:19px;background:#fff;font:750 clamp(31px,7vw,61px)/1.15 var(--title);box-shadow:0 5px 0 #a18bc8;color:#4c3477;white-space:nowrap}
+.first-part{transform:rotate(-4deg)}
+.second-part{transform:rotate(3deg)}
+.motion-plus{color:#7655a9;font:800 clamp(28px,5vw,46px)/1 var(--title)}
+.motion-result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.7);opacity:0;color:#553782;font:800 clamp(32px,7.5vw,66px)/1.1 var(--title);white-space:nowrap;text-shadow:0 2px #fff}
+.motion-scene.played .motion-part{animation:flow-join .9s cubic-bezier(.2,.8,.3,1) forwards}
+.motion-scene.played .first-part{--join-x:42px}
+.motion-scene.played .second-part{--join-x:-42px}
+.motion-scene.played .motion-plus{animation:fade-away .42s ease forwards}
+.motion-scene.played .motion-result{animation:word-bloom .62s .55s cubic-bezier(.2,1.45,.4,1) forwards}
+.motion-button{margin-top:8px}
+@keyframes orb-float{from{transform:translate(-5px,2px) rotate(-3deg)}to{transform:translate(7px,-6px) rotate(4deg)}}
+@keyframes line-draw{from{stroke-dasharray:0 300;opacity:.35}to{stroke-dasharray:300 0;opacity:1}}
+@keyframes flow-join{to{transform:translateX(var(--join-x)) scale(.82);opacity:0}}
+@keyframes fade-away{to{opacity:0;transform:scale(.5)}}
+@keyframes word-bloom{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .rule-card{width:min(100%,660px);margin:16px auto 13px;padding:15px 19px;border:2px solid var(--edge);border-radius:20px;background:var(--wash);text-align:left}
 .rule-card h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--accent);font:750 17px/1.25 var(--title)}
 .rule-card h3 svg{width:19px;height:19px}
@@ -176,6 +205,7 @@ h1,h2,h3,p{margin:0}
 .lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
 .lesson-link{display:flex;align-items:center;gap:12px;min-height:78px;border:1px solid var(--edge);background:var(--wash);border-radius:19px;padding:14px 17px;font:700 23px/1.12 var(--title);box-shadow:0 4px 0 var(--edge)}
 .lesson-link svg:last-child{margin-left:auto}
+.pairing-restart{display:flex;justify-content:center;margin-top:20px}
 .rulebook-page{max-width:1060px;padding-block:25px 52px}
 .rulebook-heading{padding:19px 0 17px;scroll-margin-top:16px}
 .rulebook-heading h1{margin-top:5px;font:800 clamp(43px,7vw,72px)/1 var(--title);letter-spacing:-.05em}
@@ -237,6 +267,8 @@ h1,h2,h3,p{margin:0}
   .rulebook-promo>img{max-height:135px}
   .rulebook-promo h2{font-size:clamp(24px,5vw,33px)}
   .activity-banner,.collection{min-height:108px;padding:15px}
+  .motion-scene{min-height:180px;border-radius:25px}
+  .motion-part{min-height:62px}
 }
 @media(max-width:430px){
   .shell{width:calc(100% - 26px)}
@@ -256,6 +288,13 @@ h1,h2,h3,p{margin:0}
   .card-play{width:27px;height:27px;right:9px;bottom:8px}
   .card-play svg{width:14px;height:14px}
   .world-card{border-radius:18px}
+  .pair-board{gap:28px}
+  .pair-lane{gap:9px}
+  .pair-lane h3{min-height:41px;font-size:15px}
+  .match-card{min-height:64px;border-radius:16px;font-size:clamp(22px,7vw,32px)}
+  .motion-scene{min-height:155px;gap:7px}
+  .motion-part{min-height:54px;padding-inline:10px;font-size:clamp(25px,7.5vw,38px)}
+  .motion-result{font-size:clamp(30px,8.5vw,43px)}
   .filters button{font-size:14px;padding-inline:10px}
   .rulebook-promo{grid-template-columns:1fr;padding:15px}
   .rulebook-promo>img{width:min(83%,250px);justify-self:center;margin-top:-10px}
