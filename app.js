@@ -342,6 +342,7 @@ function activity(current) {
   const step = lesson.steps[index];
   const done = !step;
   const allowed = done || !['pick', 'change', 'quiet', 'build', 'split'].includes(step.type) || stage.solved;
+  const feedback = stage.feedback || (!stage.solved && step.type === 'pick' ? 'Tap an answer before Next.' : '');
   const next = done ? nextLesson(current) : '';
   return `<main class="shell activity theme-${world.theme}" id="main" tabindex="-1">
     <nav class="activity-nav" aria-label="Activity navigation">
@@ -364,7 +365,7 @@ function activity(current) {
           ${step.type === 'quiet' ? '<p class="stage-note">Listen to the word. Which letter can you see and never hear here?</p>'
             : step.note ? `<p class="stage-note">${step.type === 'change' ? 'Say the word. Add an e. What sound changes?' : step.note}</p>` : ''}
           ${stepContent(step)}
-          <p class="feedback ${stage.solved ? 'success' : ''}" tabindex="-1" role="status">${escape(stage.feedback)}</p>
+          <p class="feedback ${stage.solved ? 'success' : ''}" tabindex="-1" role="status">${escape(feedback)}</p>
           <div class="step-actions">
             ${index > 0 ? button('Back', 'data-action="back"', 'back') : `<a class="button" href="#play/${world.id}">${icon('back')} Back</a>`}
             ${button(index === length - 1 ? 'Finish' : 'Next', 'data-action="next"', 'arrow', 'primary', allowed ? '' : 'disabled')}
