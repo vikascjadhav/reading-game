@@ -207,6 +207,20 @@ function collection({ world }) {
 
 const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud' };
 
+function ruleCard(readingRule) {
+  if (!readingRule) return '';
+  return `<aside class="rule-card" aria-label="Reading rule">
+    <h3>${icon('sparkle')} <span class="rule-stamp">READING RULE</span><span>${escape(readingRule.label)}</span></h3>
+    <ul>${readingRule.rows.map(row => `<li>
+      <span class="rule-clue">${escape(row.before)}</span>
+      <span class="rule-arrow" aria-hidden="true">→</span>
+      <span class="rule-says">${escape(row.says)}</span>
+      <span class="rule-examples">${escape(row.examples)}</span>
+    </li>`).join('')}</ul>
+    ${readingRule.note ? `<p>${escape(readingRule.note)}</p>` : ''}
+  </aside>`;
+}
+
 function patternWord(word) {
   const parts = word.split('|');
   return `<button class="pattern-word" type="button" data-say="${escape(joined(word))}" aria-label="Hear ${escape(joined(word))}">
@@ -219,6 +233,7 @@ function stepContent(step) {
   switch (step.type) {
     case 'show':
       return `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>
+        ${ruleCard(step.rule)}
         ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
     case 'pick':
       return `${step.word ? `<div class="target-word">${step.word}</div>${listen(step.word, 'Hear the word')}` : listen(step.title, 'Hear the question')}
