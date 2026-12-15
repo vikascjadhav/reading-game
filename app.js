@@ -1,4 +1,5 @@
 import { worlds, sequence } from './content.js';
+import { ruleSections } from './rulebook.js';
 import { icon, illustration } from './art.js';
 
 const app = document.querySelector('#app');
@@ -138,6 +139,17 @@ function home() {
       </div>
       <div class="hero-art" aria-hidden="true"><img src="./assets/book.svg" width="630" height="425" alt="" fetchpriority="high"></div>
     </section>
+    <section class="rules-promo" aria-labelledby="rules-promo-title">
+      <a class="rulebook-promo" href="#rules">
+        <div class="rulebook-copy">
+          <span class="rulebook-label">${icon('sparkle')} A separate rule book</span>
+          <h2 id="rules-promo-title">Discover why words sound the way they do.</h2>
+          <p>Explore C, G, vowels, letter teams, quiet letters and more, with examples and surprises.</p>
+          <span class="rulebook-open">Explore reading rules ${icon('arrow')}</span>
+        </div>
+        <img src="./assets/rulebook.svg" width="380" height="200" alt="C, G and a vowel pattern on colourful letter cards">
+      </a>
+    </section>
     <section class="activities" id="activities" aria-labelledby="choose" tabindex="-1">
       <div class="section-top">
         <div><h2 id="choose">Pick an adventure</h2><p>Tap a card to jump in!</p></div>
@@ -148,6 +160,39 @@ function home() {
       <div class="card-grid">${cards.map(worldCard).join('')}</div>
     </section>
     <footer class="footer"><img src="./assets/sprout.svg" width="25" height="25" alt=""><span>WordSprout</span></footer>
+  </main>`;
+}
+
+function rulesPage() {
+  const total = ruleSections.reduce((count, section) => count + section.rules.length, 0);
+  return `<main class="shell rulebook-page" id="main" tabindex="-1">
+    <div class="activity-nav"><a class="button" href="#">${icon('home')} Home</a></div>
+    <header class="rulebook-heading" data-heading tabindex="-1">
+      <span class="rulebook-label">${icon('sparkle')} A separate rule book</span>
+      <h1>Reading rules</h1>
+      <p>${total} common reading clues, with examples and surprises. Tap examples to hear them.</p>
+    </header>
+    <nav class="rulebook-nav" aria-label="Browse reading rule sections">
+      ${ruleSections.map(section => `<a href="#rules-${section.id}">${escape(section.title)}</a>`).join('')}
+    </nav>
+    ${ruleSections.map((section, sectionIndex) => `
+      <section class="rule-group group-${sectionIndex}" id="rules-${section.id}" aria-labelledby="title-${section.id}" tabindex="-1">
+        <div class="rule-group-heading">
+          <span class="rule-group-number" aria-hidden="true">${String(sectionIndex + 1).padStart(2, '0')}</span>
+          <div><h2 id="title-${section.id}">${escape(section.title)}</h2><p>${escape(section.summary)}</p></div>
+        </div>
+        <div class="rule-list">${section.rules.map(rule => `
+          <article class="rule-entry">
+            <h3>${icon('sparkle')}<span>${escape(rule.title)}</span></h3>
+            <p class="rule-pattern">${escape(rule.pattern)}</p>
+            <p class="rule-clue">${escape(rule.clue)}</p>
+            <button class="rule-examples" type="button" data-say="${escape(rule.examples)}" aria-label="Hear the examples: ${escape(rule.examples)}">
+              ${icon('sound')}<span>${escape(rule.examples)}</span>
+            </button>
+            ${rule.note ? `<p class="rule-note">${escape(rule.note)}</p>` : ''}
+          </article>`).join('')}</div>
+      </section>`).join('')}
+    <footer class="rulebook-footer"><a class="button primary" href="#">Back to the Reading Playground ${icon('arrow')}</a></footer>
   </main>`;
 }
 
@@ -179,6 +224,9 @@ function practiceLesson() {
 }
 
 function resolve() {
+  if (location.hash === '#rules' || location.hash.startsWith('#rules-')) {
+    return { type: 'rules' };
+  }
   const [, worldId, lessonId] = location.hash.match(/^#play\/([a-z]+)(?:\/([a-z0-9-]+))?$/) ?? [];
   const world = worldById.get(worldId);
   if (!world) return { type: 'home' };
@@ -324,7 +372,8 @@ function activity(current) {
 }
 
 function render(target, resetScroll = false) {
-  const screen = route.type === 'home' ? home() : route.type === 'collection' ? collection(route) : activity(route);
+  const screen = route.type === 'home' ? home() : route.type === 'rules' ? rulesPage()
+    : route.type === 'collection' ? collection(route) : activity(route);
   app.innerHTML = `${header()}${screen}<p class="sound-notice" id="sound-notice" role="status">${escape(notice)}</p>`;
   if (resetScroll) window.scrollTo(0, 0);
   if (target) document.querySelector(target)?.focus({ preventScroll: true });
@@ -350,6 +399,9 @@ function navigate() {
   if (backTo !== fallback) document.querySelector(backTo)?.scrollIntoView({ block: 'nearest' });
   if (hash === '#activities' || hash === '#main') {
     document.querySelector(hash)?.scrollIntoView();
+  }
+  if (hash.startsWith('#rules-')) {
+    document.querySelector(hash)?.scrollIntoView({ block: 'start' });
   }
 }
 
@@ -396,7 +448,7 @@ app.addEventListener('click', event => {
     return;
   }
   const { world, filter: category, action, say, tile, part, quiet, choice: answer } = button.dataset;
-  if (say) return speak(say);
+  if (say) return speak(say.replaceAll('·', ',').replaceAll('→', ' becomes '));
   if (world) {
     returningCard = world;
     const selected = worldById.get(world);

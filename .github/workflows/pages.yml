@@ -27,7 +27,7 @@ jobs:
       - name: Collect public files
         run: |
           mkdir _site
-          cp -R index.html styles.css app.js art.js content.js assets _site/
+          cp -R index.html styles.css app.js art.js content.js rulebook.js assets _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
