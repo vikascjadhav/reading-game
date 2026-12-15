@@ -16,7 +16,7 @@ Progress, review history and the sound preference are saved in browser storage f
 
 `content.js` contains each activity, its lessons and the recommended sequence. The sequence begins with common consonant sounds, then introduces blends, digraphs, final e and other vowel patterns. Later lessons cover sound changes, exceptions, syllables, meaningful word parts and reading in context. Alphabet and short-vowel review are optional. All activities are open from the start.
 
-`rulebook.js` holds the separate Reading Rules section. It groups 49 common spelling and reading clues into browsable sections. Each card shows the clue, examples and likely surprises. Tapping examples reads them aloud.
+`rulebook.js` holds the separate Reading Rules section. It groups 47 common spelling and reading clues into browsable sections. Each card shows the clue, examples and likely surprises. Tapping examples reads them aloud. Keep both C sounds and both G sounds together in one card each.
 
 Lessons move between visible reading rules, explicit examples, tactile word work, new words and connected reading. Rule cards show spelling clues beside example words and identify common surprises. Children can read aloud, listen and reread at their own pace. Stories include recall and inference questions. Practice Playground draws from patterns the child has attempted, prioritising those that caused trouble. Stars record lesson completion.
 

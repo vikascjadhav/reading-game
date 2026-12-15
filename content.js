@@ -9,6 +9,17 @@ const split = (word, pieces, note) => ({ type: 'split', title: 'Tap each part in
 const read = (lines, note = 'Read it aloud. Then listen and read it once more.') =>
   ({ type: 'read', title: 'Read it aloud', lines, note });
 const lesson = (id, name, ...steps) => ({ id, name, steps });
+const guidedLesson = (id, name, readingRule, ...steps) => ({ ...lesson(id, name, ...steps), rule: readingRule });
+
+const cRule = rule('Look at the letter after c', [
+  { before: 'c before a, o or u', says: 'often says /k/.', examples: 'cat · cot · cup' },
+  { before: 'c before e, i or y', says: 'often says /s/.', examples: 'cent · city · cycle' }
+], 'A common clue, not a promise. Say the word and listen.');
+
+const gRule = rule('Look at the letter after g', [
+  { before: 'g before a, o or u', says: 'often says /g/.', examples: 'gap · goat · gum' },
+  { before: 'g before e, i or y', says: 'often sounds like /j/.', examples: 'gem · giant · gym' }
+], 'Get, give, girl and gift keep the /g/ sound. Clues can have surprises.');
 
 export const worlds = [
   { id: 'magic', name: 'Magic E Lab', theme: 'sun', group: 'sounds', description: 'Add an e and watch a word change!', lessons: [
@@ -41,21 +52,15 @@ export const worlds = [
       read(['I have a red hat.', 'I wave to Sam.']))
   ] },
   { id: 'c', name: 'The Two Sounds of C', theme: 'mint', group: 'sounds', description: 'Meet a cat and take a trip to the city.', lessons: [
-    lesson('hard-c', 'C like in cat',
+    guidedLesson('hard-c', 'C like in cat', cRule,
       show('Listen to the start', 'C often sounds like k before a, o and u. Listen at the start of these words.', ['*c|at', '*c|ot', '*c|up'],
-        rule('Look at the letter after c', [
-          { before: 'a, o or u', says: 'c often says /k/.', examples: 'cat · cot · cup' },
-          { before: 'e, i or y', says: 'c often says /s/.', examples: 'cent · city · cycle' }
-        ], 'That next-letter clue explains why cat starts with /k/ and city starts with /s/.')),
+        cRule),
       pick('Which word starts like cat?', ['sun', 'cup', 'fan'], 1, 'Look for the c and say the word.', 'Cup and cat start with the same sound.'),
       build('cot', ['c', 'o', 't'], ['t', 'a', 'o', 'c'], 'A cot is a small bed.'),
       read(['The cat sat on a cot.'])),
-    lesson('soft-c', 'C like in city',
+    guidedLesson('soft-c', 'C like in city', cRule,
       show('C can sound like s', 'Before e, i or y, c often sounds like the start of sun.', ['*c|ent', '*c|ity', '*c|ycle'],
-        rule('Check the letter after c', [
-          { before: 'e, i or y', says: 'c often says /s/.', examples: 'cent · city · cycle' },
-          { before: 'a, o or u', says: 'c often says /k/.', examples: 'cat · cot · cup' }
-        ], 'English has a few surprises, so sound out the word and listen.')),
+        cRule),
       pick('Where does c sound like s?', ['cup', 'cat', 'cell'], 2, 'Look at the letter right after c.', 'The e in cell is a clue.'),
       pick('Try a new word. How does it start?', ['Like cat', 'Like sun'], 1, 'The c is right before i.', 'Circle starts with the same sound as sun.', 'circle'),
       read(['I can see a cat in the city.']))
@@ -90,20 +95,14 @@ export const worlds = [
       pick('Why did Nia put down a rock?', ['To mark the spot', 'To fill a shell', 'To catch a fish'], 0, 'Think about what the rock could help Nia find again.', 'The rock can help her find the spot again.'))
   ] },
   { id: 'g', name: 'The Two Sounds of G', theme: 'lilac', group: 'sounds', description: 'A goat and a giant sound different.', lessons: [
-    lesson('hard-g', 'G like in goat',
+    guidedLesson('hard-g', 'G like in goat', gRule,
       show('Go, goat, go!', 'G often starts with the sound you hear in go, especially before a, o and u.', ['*g|ap', '*g|oat', '*g|um'],
-        rule('Look at the letter after g', [
-          { before: 'a, o or u', says: 'g often says /g/.', examples: 'gap · goat · gum' },
-          { before: 'e, i or y', says: 'g often says /j/.', examples: 'gem · giant · gym' }
-        ], 'A spelling clue helps, but it does not decide every word.')),
+        gRule),
       pick('Which word starts like goat?', ['jam', 'gum', 'jet'], 1, 'Say all three words and listen at the start.', 'Gum and goat start the same way.'),
       read(['Gus the goat can jump a gap.'])),
-    lesson('soft-g', 'G like in giant',
+    guidedLesson('soft-g', 'G like in giant', gRule,
       show('G can sound like j', 'G often sounds like the start of jam before e, i or y.', ['*g|em', '*g|iant', '*g|ym'],
-        rule('The next letter gives a clue', [
-          { before: 'e, i or y', says: 'g often says /j/.', examples: 'gem · giant · gym' },
-          { before: 'get and give', says: 'g says /g/.', examples: 'get · give' }
-        ], 'Get and give are useful words to remember. The clue does not work every time.')),
+        gRule),
       pick('Which word starts like jam?', ['goat', 'gap', 'gem'], 2, 'Check what comes after the g.', 'Gem starts with the j sound. A gem is a pretty stone.'),
       show('Meet a few surprises', 'Get and give keep the hard g sound, like goat.', ['*g|et', '*g|ive']),
       read(['The giant has a red gem.', 'Can I get a gem?']))

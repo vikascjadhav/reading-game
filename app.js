@@ -56,7 +56,7 @@ function speak(value) {
   const message = new SpeechSynthesisUtterance(value);
   message.lang = voice?.lang ?? 'en-GB';
   if (voice) message.voice = voice;
-  message.rate = 0.79;
+  message.rate = 0.56;
   message.addEventListener('error', event => {
     if (!['canceled', 'interrupted'].includes(event.error)) {
       setNotice('The reading voice is unavailable. You can keep playing.');
@@ -278,13 +278,15 @@ function patternWord(word) {
 }
 
 function stepContent(step) {
+  const readingRule = step.rule ?? route.lesson.rule;
   switch (step.type) {
     case 'show':
       return `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>
-        ${ruleCard(step.rule)}
+        ${ruleCard(readingRule)}
         ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
     case 'pick':
-      return `${step.word ? `<div class="target-word">${step.word}</div>${listen(step.word, 'Hear the word')}` : listen(step.title, 'Hear the question')}
+      return `${ruleCard(readingRule)}
+        ${step.word ? `<div class="target-word">${step.word}</div>${listen(step.word, 'Hear the word')}` : listen(step.title, 'Hear the question')}
         <div class="choice-row">${step.options.map((option, index) => {
           const wrong = stage.wrong.has(index);
           const correct = stage.solved && index === step.answer;
@@ -292,17 +294,17 @@ function stepContent(step) {
         }).join('')}</div>`;
     case 'change': {
       const word = stage.changed ? step.base + step.ending : step.base;
-      return `<div class="transform-word ${stage.changed ? 'is-changed' : ''}">
+      return `${ruleCard(readingRule)}<div class="transform-word ${stage.changed ? 'is-changed' : ''}">
         <span aria-label="${word}">${[...step.base].map((char, i) => `<span class="${i === 1 ? 'vowel' : ''}">${char}</span>`).join('')}${stage.changed ? '<span class="final-e">e</span>' : ''}</span>
         <button type="button" class="letter-tile magic-tile" data-action="change" aria-label="${stage.changed ? 'Remove final e' : 'Add final e'}">${stage.changed ? '− e' : '+ e'}</button>
       </div>${listen(word, 'Hear this word')}`;
     }
     case 'quiet':
-      return `${listen(step.word, 'Hear the word')}
+      return `${ruleCard(readingRule)}${listen(step.word, 'Hear the word')}
         <div class="tile-bank quiet-bank" aria-label="Letters in ${escape(step.word)}">${[...step.word].map(char =>
           `<button type="button" class="letter-tile ${stage.solved && char === step.letter ? 'faded-letter' : ''}" data-quiet="${escape(char)}" ${stage.solved ? 'disabled' : ''}>${escape(char)}</button>`).join('')}</div>`;
     case 'build':
-      return `<div class="word-tools">${listen(step.word, 'Hear the word')}
+      return `${ruleCard(readingRule)}<div class="word-tools">${listen(step.word, 'Hear the word')}
         ${button(stage.showWord ? 'Hide word' : 'Show word', 'data-action="show-word"', 'book', '', `aria-expanded="${stage.showWord}" aria-controls="build-model"`)}
         </div><p class="build-model" id="build-model" ${stage.showWord ? '' : 'hidden'}>${escape(step.word)}</p>
         <div class="build-slots" aria-label="${stage.solved ? 'Built word' : 'Word slots'}">${step.pieces.map((_, index) =>
@@ -310,12 +312,12 @@ function stepContent(step) {
         <div class="tile-bank">${step.bank.map(piece => `<button type="button" class="letter-tile" data-tile="${escape(piece)}" ${stage.solved ? 'disabled' : ''}>${escape(piece)}</button>`).join('')}</div>
         ${button('Start again', 'data-action="retry"', 'replay', 'small-button')}`;
     case 'split':
-      return `<div class="target-word ${stage.solved ? 'join-word' : ''}">${escape(step.word)}</div>
+      return `${ruleCard(readingRule)}<div class="target-word ${stage.solved ? 'join-word' : ''}">${escape(step.word)}</div>
         <div class="tile-bank chunk-bank">${step.pieces.map((piece, index) =>
           `<button type="button" class="letter-tile ${index < stage.pieces.length ? 'collected' : ''}" data-part="${index}" ${index < stage.pieces.length ? 'disabled' : ''}>${escape(piece)}</button>`).join('')}</div>
         ${listen(step.word, 'Hear the whole word')}`;
     case 'read':
-      return `<div class="reading-text">${step.lines.map(line =>
+      return `${ruleCard(readingRule)}<div class="reading-text">${step.lines.map(line =>
         `<p><span>${escape(line)}</span><button class="line-audio" type="button" data-say="${escape(line)}" aria-label="Hear ${escape(line)}">${icon('sound')}</button></p>`).join('')}</div>
         ${listen(step.lines.join(' '), 'Hear it all')}`;
     default:

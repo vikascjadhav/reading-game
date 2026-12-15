@@ -27,6 +27,7 @@ WordSprout is a static, English reading playground for children aged 5–6 who a
 - Keep activity cards and the Reading Rules feature as clear ways into learning. Use the existing hash routes and meaningful home and back links.
 - Keep type large and legible. Make letter and word examples easy to read on small screens.
 - Use semantic headings, native links and buttons, visible keyboard focus, accessible labels and feedback for interactive lessons.
+- Keep each letter's related reading clues and examples together. Speak example words at a slow, clear pace for young readers.
 - Keep animation brief and related to the learning action. Respect `prefers-reduced-motion`.
 - Bundle runtime fonts and assets locally. Do not add a required backend, build service, analytics, credentials or external runtime dependency.
 

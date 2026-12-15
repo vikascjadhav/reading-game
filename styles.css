@@ -195,7 +195,7 @@ h1,h2,h3,p{margin:0}
 .rule-entry{display:flex;min-width:0;flex-direction:column;align-items:flex-start;border:1px solid var(--rule-edge);border-radius:20px;background:linear-gradient(145deg,#fff,var(--rule-wash));padding:16px 17px}
 .rule-entry h3{display:flex;align-items:center;gap:8px;font:730 20px/1.2 var(--title)}
 .rule-entry h3 svg{width:19px;height:19px;color:var(--rule-accent)}
-.rule-pattern{width:100%;margin-top:12px;padding:9px 11px;border-radius:13px;background:var(--rule-wash);color:var(--rule-accent);font:750 clamp(17px,2.2vw,21px)/1.3 var(--title);overflow-wrap:anywhere}
+.rule-pattern{width:100%;margin-top:12px;padding:9px 11px;border-radius:13px;background:var(--rule-wash);color:var(--rule-accent);font:750 clamp(17px,2.2vw,21px)/1.3 var(--title);overflow-wrap:anywhere;white-space:pre-line}
 .rule-clue{margin-top:9px;color:#403550;font-size:16px;line-height:1.45}
 .rule-entry .rule-clue{font-weight:400}
 .rule-examples{display:flex;align-items:center;gap:7px;max-width:100%;margin-top:11px;padding:7px 10px;border:1px solid var(--rule-edge);border-radius:12px;background:white;color:var(--rule-accent);font:700 15px/1.35 Andika,sans-serif;text-align:left;overflow-wrap:anywhere}

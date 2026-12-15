@@ -6,31 +6,17 @@ export const ruleSections = [
     rules: [
       {
         title: 'C has two common sounds',
-        pattern: 'c + a, o, u  →  /k/',
-        clue: 'Before a, o or u, c often says the sound at the start of cat.',
-        examples: 'cat · cot · cup',
-        note: 'Before e, i or y, c often says /s/, as in cent, city and cycle.'
-      },
-      {
-        title: 'C can sound like S',
-        pattern: 'c + e, i, y  →  /s/',
-        clue: 'Look at the letter right after c. E, i or y is a helpful clue.',
-        examples: 'cent · city · cycle',
-        note: 'This is a common pattern. Read the whole word and check the sound.'
+        pattern: 'c + a, o, u  →  /k/\nc + e, i, y  →  /s/',
+        clue: 'Look at the letter after c. Before a, o or u it often sounds like cat. Before e, i or y it often sounds like city.',
+        examples: 'cat · cot · cup · cent · city · cycle',
+        note: 'These are common clues. Read the whole word and listen for its sound.'
       },
       {
         title: 'G has two common sounds',
-        pattern: 'g + a, o, u  →  /g/',
-        clue: 'Before a, o or u, g often says the first sound in goat.',
-        examples: 'gap · goat · gum',
-        note: 'Before e, i or y, g often sounds like the j at the start of jam.'
-      },
-      {
-        title: 'G can sound like J',
-        pattern: 'g + e, i, y  →  /j/',
-        clue: 'Look at the letter right after g. E, i or y is a helpful clue.',
-        examples: 'gem · giant · gym',
-        note: 'Get, give, girl and gift keep the hard g sound. Clues have surprises.'
+        pattern: 'g + a, o, u  →  /g/\ng + e, i, y  →  /j/',
+        clue: 'Look at the letter after g. Before a, o or u it often sounds like goat. Before e, i or y it often sounds like giant.',
+        examples: 'gap · goat · gum · gem · giant · gym',
+        note: 'Get, give, girl and gift keep the hard g sound.'
       },
       {
         title: 'C, K and CK can spell /k/',
