@@ -356,7 +356,7 @@ export const worlds = [
         { id: 'ing-jump', left: 'jumping', right: 'hopping' },
         { id: 'ing-look', left: 'looking', right: 'cooking' },
         { id: 'ing-read', left: 'reading', right: 'feeding' }
-      ] }
+      ] })
   ] },
   { id: 'motion', name: 'Word Flow Studio', theme: 'lilac', group: 'words', description: 'Watch little word parts join and make a big word.', lessons: [
     lesson('sunflower', 'Make a sunflower',
