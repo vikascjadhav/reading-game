@@ -17,6 +17,17 @@ try {
   // Private browsing can make storage unavailable. Play still works in memory.
 }
 
+if (!progress.combinedSoundLessons) {
+  for (const key of ['c/hard-c', 'c/soft-c', 'g/hard-g', 'g/soft-g']) {
+    delete progress.checkpoints[key];
+    delete progress.completed[key];
+  }
+  if (progress.last === 'c/soft-c') progress.last = 'c/hard-c';
+  if (progress.last === 'g/soft-g') progress.last = 'g/hard-g';
+  progress.combinedSoundLessons = true;
+  save();
+}
+
 let route;
 let stage;
 let returningCard;
@@ -232,7 +243,8 @@ function resolve() {
   const world = worldById.get(worldId);
   if (!world) return { type: 'home' };
   if (!lessonId) return { type: 'collection', world };
-  const key = `${world.id}/${lessonId}`;
+  const key = lessonId === `soft-${world.id}` && ['c', 'g'].includes(world.id)
+    ? `${world.id}/hard-${world.id}` : `${world.id}/${lessonId}`;
   const lesson = key === 'practice/mix' ? practiceLesson() : lessons.get(key);
   if (!lesson) return { type: 'collection', world };
   const stored = progress.checkpoints[key] ?? 0;
@@ -260,11 +272,10 @@ function ruleCard(readingRule) {
   if (!readingRule) return '';
   return `<aside class="rule-card" aria-label="Reading rule">
     <h3>${icon('sparkle')} <span class="rule-stamp">READING RULE</span><span>${escape(readingRule.label)}</span></h3>
-    <ul>${readingRule.rows.map(row => `<li>
+    <ul class="comparison-cards">${readingRule.rows.map(row => `<li>
       <span class="rule-clue">${escape(row.before)}</span>
-      <span class="rule-arrow" aria-hidden="true">→</span>
       <span class="rule-says">${escape(row.says)}</span>
-      <span class="rule-examples">${escape(row.examples)}</span>
+      <span class="comparison-words">${row.examples.split(' · ').map(word => `<button type="button" class="comparison-word" data-say="${escape(word)}" aria-label="Hear ${escape(word)}">${escape(word)} ${icon('sound')}</button>`).join('')}</span>
     </li>`).join('')}</ul>
     ${readingRule.note ? `<p>${escape(readingRule.note)}</p>` : ''}
   </aside>`;
@@ -282,7 +293,7 @@ function stepContent(step) {
   const readingRule = step.rule ?? route.lesson.rule;
   switch (step.type) {
     case 'show':
-      return `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>
+      return `${['c', 'g'].includes(route.world.id) && readingRule ? '' : `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>`}
         ${ruleCard(readingRule)}
         ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
     case 'pick':

@@ -8,17 +8,17 @@ const build = (word, pieces, bank, note) => ({ type: 'build', title: 'Build the 
 const split = (word, pieces, note) => ({ type: 'split', title: 'Tap each part in order', word, pieces, note });
 const read = (lines, note = 'Read it aloud. Then listen and read it once more.') =>
   ({ type: 'read', title: 'Read it aloud', lines, note });
-const lesson = (id, name, ...steps) => ({ id, name, steps });
+const lesson = (id, name, ...steps) => ({ id, name, steps, rule: steps.find(step => step.rule)?.rule });
 const guidedLesson = (id, name, readingRule, ...steps) => ({ ...lesson(id, name, ...steps), rule: readingRule });
 
 const cRule = rule('Look at the letter after c', [
-  { before: 'c before a, o or u', says: 'often says /k/.', examples: 'cat · cot · cup' },
-  { before: 'c before e, i or y', says: 'often says /s/.', examples: 'cent · city · cycle' }
+  { before: 'C like cat', says: 'Before a, o or u, c often says /k/.', examples: 'cat · cot · cup' },
+  { before: 'C like city', says: 'Before e, i or y, c often says /s/.', examples: 'cent · city · cycle' }
 ], 'A common clue, not a promise. Say the word and listen.');
 
 const gRule = rule('Look at the letter after g', [
-  { before: 'g before a, o or u', says: 'often says /g/.', examples: 'gap · goat · gum' },
-  { before: 'g before e, i or y', says: 'often sounds like /j/.', examples: 'gem · giant · gym' }
+  { before: 'G like goat', says: 'Before a, o or u, g often says /g/.', examples: 'gap · goat · gum' },
+  { before: 'G like giant', says: 'Before e, i or y, g often sounds like /j/.', examples: 'gem · giant · gym' }
 ], 'Get, give, girl and gift keep the /g/ sound. Clues can have surprises.');
 
 export const worlds = [
@@ -53,15 +53,17 @@ export const worlds = [
   ] },
   { id: 'c', name: 'The Two Sounds of C', theme: 'mint', group: 'sounds', description: 'Meet a cat and take a trip to the city.', lessons: [
     guidedLesson('hard-c', 'C like in cat', cRule,
-      show('Listen to the start', 'C often sounds like k before a, o and u. Listen at the start of these words.', ['*c|at', '*c|ot', '*c|up'],
+      show('Compare the two sounds', 'C often sounds like k before a, o or u, and like s before e, i or y. Tap each word and listen.', ['*c|at', '*c|up', '*c|ent', '*c|ity'],
         cRule),
       pick('Which word starts like cat?', ['sun', 'cup', 'fan'], 1, 'Look for the c and say the word.', 'Cup and cat start with the same sound.'),
+      pick('Which word starts like city?', ['cup', 'cat', 'cent'], 2, 'Look at the letter after c.', 'Cent and city start with the same sound.'),
       build('cot', ['c', 'o', 't'], ['t', 'a', 'o', 'c'], 'A cot is a small bed.'),
       read(['The cat sat on a cot.'])),
     guidedLesson('soft-c', 'C like in city', cRule,
-      show('C can sound like s', 'Before e, i or y, c often sounds like the start of sun.', ['*c|ent', '*c|ity', '*c|ycle'],
+      show('Compare the two sounds', 'C often sounds like k before a, o or u, and like s before e, i or y. Tap each word and listen.', ['*c|at', '*c|up', '*c|ent', '*c|ity'],
         cRule),
       pick('Where does c sound like s?', ['cup', 'cat', 'cell'], 2, 'Look at the letter right after c.', 'The e in cell is a clue.'),
+      pick('Which word starts like cat?', ['city', 'cent', 'cup'], 2, 'Look at the letter after c.', 'Cup and cat start with the same sound.'),
       pick('Try a new word. How does it start?', ['Like cat', 'Like sun'], 1, 'The c is right before i.', 'Circle starts with the same sound as sun.', 'circle'),
       read(['I can see a cat in the city.']))
   ] },
@@ -96,14 +98,16 @@ export const worlds = [
   ] },
   { id: 'g', name: 'The Two Sounds of G', theme: 'lilac', group: 'sounds', description: 'A goat and a giant sound different.', lessons: [
     guidedLesson('hard-g', 'G like in goat', gRule,
-      show('Go, goat, go!', 'G often starts with the sound you hear in go, especially before a, o and u.', ['*g|ap', '*g|oat', '*g|um'],
+      show('Compare the two sounds', 'G often sounds like g in goat before a, o or u, and like j in giant before e, i or y. Tap and listen.', ['*g|oat', '*g|um', '*g|em', '*g|iant'],
         gRule),
       pick('Which word starts like goat?', ['jam', 'gum', 'jet'], 1, 'Say all three words and listen at the start.', 'Gum and goat start the same way.'),
+      pick('Which word starts like giant?', ['goat', 'gum', 'gem'], 2, 'Look at the letter after g.', 'Gem and giant start with the same sound.'),
       read(['Gus the goat can jump a gap.'])),
     guidedLesson('soft-g', 'G like in giant', gRule,
-      show('G can sound like j', 'G often sounds like the start of jam before e, i or y.', ['*g|em', '*g|iant', '*g|ym'],
+      show('Compare the two sounds', 'G often sounds like g in goat before a, o or u, and like j in giant before e, i or y. Tap and listen.', ['*g|oat', '*g|um', '*g|em', '*g|iant'],
         gRule),
       pick('Which word starts like jam?', ['goat', 'gap', 'gem'], 2, 'Check what comes after the g.', 'Gem starts with the j sound. A gem is a pretty stone.'),
+      pick('Which word starts like goat?', ['giant', 'gem', 'gum'], 2, 'Look at the letter after g.', 'Gum and goat start with the same sound.'),
       show('Meet a few surprises', 'Get and give keep the hard g sound, like goat.', ['*g|et', '*g|ive']),
       read(['The giant has a red gem.', 'Can I get a gem?']))
   ] },
@@ -376,10 +380,19 @@ export const worlds = [
   ] }
 ];
 
+// Keep both sounds and their practice together in one lesson per letter.
+for (const [worldId, title] of [['c', 'C like cat and city'], ['g', 'G like goat and giant']]) {
+  const world = worlds.find(item => item.id === worldId);
+  const [first, second] = world.lessons;
+  first.name = title;
+  first.steps.push(...second.steps.filter((step, index) => index !== 0));
+  world.lessons = [first];
+}
+
 export const sequence = [
   'c/hard-c', 'g/hard-g', 'builder/blends', 'buddies/sh-ch',
   'buddies/th-ck', 'builder/doubles', 'magic/a-e', 'magic/i-e',
-  'vowels/long', 'vowels/teams', 'vowels/r', 'c/soft-c', 'g/soft-g',
+  'vowels/long', 'vowels/teams', 'vowels/r',
   'magic/exceptions', 'buddies/ph-qu', 'vowels/glides', 'builder/families',
   'treasure/said', 'silent/kn-wr', 'silent/mb', 'builder/compounds',
   'syllables/beats', 'syllables/chunks', 'builder/endings', 'builder/affixes',

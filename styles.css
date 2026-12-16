@@ -162,6 +162,14 @@ h1,h2,h3,p{margin:0}
 .rule-says{grid-column:3;font-weight:700}
 .rule-examples{grid-column:1/-1;padding:2px 0 4px;color:#55476a;font-size:14px}
 .rule-card>p{margin-top:8px;color:#55476a;font-size:14px;line-height:1.4}
+.rule-card ul.comparison-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rule-card .comparison-cards li{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:5px;padding:13px;border:2px solid var(--edge);border-radius:15px;background:#fff}
+.rule-card .comparison-cards li:nth-child(even){background:var(--wash)}
+.comparison-cards .rule-clue,.comparison-cards .rule-says{font-size:16px;line-height:1.3}
+.comparison-words{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:3px}
+.comparison-word{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:42px;padding:4px 9px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:var(--accent);font:700 17px/1.2 Andika,sans-serif;overflow-wrap:anywhere;text-align:left}
+.comparison-word svg{width:15px;height:15px}
+.comparison-word:hover{transform:translateY(-2px)}
 .pattern-word{display:flex;align-items:center;justify-content:center;gap:8px;min-height:78px;padding:4px 17px 9px;border-radius:18px;background:var(--wash);border:2px solid var(--edge);font-size:clamp(42px,8vw,72px);font-weight:700;line-height:1.1;box-shadow:0 3px 0 var(--edge)}
 .pattern-word svg{width:21px;height:21px;color:var(--accent)}
 .pattern-word:hover,.letter-tile:hover:not(:disabled),.choice:hover:not(:disabled){transform:translateY(-2px)}
@@ -314,6 +322,9 @@ h1,h2,h3,p{margin:0}
   .rulebook-nav{gap:6px}
   .rulebook-nav a{min-height:40px;padding-inline:11px;font-size:13px}
   .rule-card{padding:12px}
+  .rule-card .comparison-cards li{padding:8px;gap:6px}
+  .comparison-cards .rule-clue,.comparison-cards .rule-says{font-size:14px}
+  .comparison-word{font-size:16px;padding-inline:7px}
   .rule-card li{grid-template-columns:minmax(0,1fr) 15px minmax(0,1.2fr);column-gap:5px;font-size:14px}
   .rule-examples{font-size:13px}
   .rule-card>p{font-size:13px}
