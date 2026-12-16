@@ -392,7 +392,7 @@ function activity(current) {
   const step = lesson.steps[index];
   const done = !step;
   const allowed = done || !['pick', 'paired', 'change', 'quiet', 'build', 'split', 'match', 'animate'].includes(step.type) || stage.solved;
-  const feedback = stage.feedback || (!stage.solved && step.type === 'pick' ? 'Tap an answer before Next.' : '');
+  const feedback = stage.feedback || (!stage.solved && step?.type === 'pick' ? 'Tap an answer before Next.' : '');
   const next = done ? nextLesson(current) : '';
   return `<main class="shell activity theme-${world.theme}" id="main" tabindex="-1">
     <nav class="activity-nav" aria-label="Activity navigation">
