@@ -270,15 +270,16 @@ const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quie
 
 function ruleCard(readingRule) {
   if (!readingRule) return '';
-  return `<aside class="rule-card" aria-label="Reading rule">
-    <h3>${icon('sparkle')} <span class="rule-stamp">READING RULE</span><span>${escape(readingRule.label)}</span></h3>
+  return `<aside class="rule-card" aria-label="Compare examples">
     <ul class="comparison-cards">${readingRule.rows.map(row => `<li>
       <span class="rule-clue">${escape(row.before)}</span>
-      <span class="rule-says">${escape(row.says)}</span>
       <span class="comparison-words">${row.examples.split(' · ').map(word => `<button type="button" class="comparison-word" data-say="${escape(word)}" aria-label="Hear ${escape(word)}">${escape(word)} ${icon('sound')}</button>`).join('')}</span>
     </li>`).join('')}</ul>
+    <details class="rule-explanation"><summary>${icon('sparkle')} <span>Show reading rule</span></summary>
+    <h3>${escape(readingRule.label)}</h3>
+    <ul>${readingRule.rows.map(row => `<li><span class="rule-clue">${escape(row.before)}</span><span class="rule-arrow" aria-hidden="true">→</span><span class="rule-says">${escape(row.says)}</span></li>`).join('')}</ul>
     ${readingRule.note ? `<p>${escape(readingRule.note)}</p>` : ''}
-  </aside>`;
+    </details></aside>`;
 }
 
 function patternWord(word) {
