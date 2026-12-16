@@ -32,6 +32,12 @@ if (!progress.pairedQuestionsVersion) {
   progress.pairedQuestionsVersion = true;
   save();
 }
+if (!progress.quietContrastVersion) {
+  delete progress.checkpoints['silent/kn-wr'];
+  delete progress.completed['silent/kn-wr'];
+  progress.quietContrastVersion = true;
+  save();
+}
 
 let route;
 let stage;
@@ -276,7 +282,9 @@ const stepLabel = { show: 'Discover', pick: 'Try it', paired: 'Try both', change
 function ruleCard(readingRule, showExamples = false) {
   if (!readingRule) return '';
   return `<aside class="rule-card" aria-label="Compare examples">
-    ${showExamples ? `<ul class="comparison-cards">${readingRule.rows.map(row => `<li>
+    ${showExamples && readingRule.comparisonPairs ? `<div class="contrast-table" role="table" aria-label="Quiet letters and letters you can hear">
+      <div class="contrast-row contrast-heading" role="row"><span role="columnheader">Quiet letter</span><span role="columnheader">Letter you can hear</span></div>
+      ${readingRule.comparisonPairs.map(pair => `<div class="contrast-row" role="row">${pair.map(word => `<div role="cell"><button type="button" class="comparison-word" data-say="${escape(word)}" aria-label="Hear ${escape(word)}">${escape(word)} ${icon('sound')}</button></div>`).join('')}</div>`).join('')}</div>` : showExamples ? `<ul class="comparison-cards">${readingRule.rows.map(row => `<li>
       <span class="rule-clue">${escape(row.before)}</span>
       <span class="comparison-words">${row.examples.split(' · ').map(word => `<button type="button" class="comparison-word" data-say="${escape(word)}" aria-label="Hear ${escape(word)}">${escape(word)} ${icon('sound')}</button>`).join('')}</span>
     </li>`).join('')}</ul>` : ''}
@@ -299,7 +307,7 @@ function stepContent(step) {
   const readingRule = step.rule ?? route.lesson.rule;
   switch (step.type) {
     case 'show':
-      return `${['c', 'g'].includes(route.world.id) && readingRule ? '' : `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>`}
+      return `${(['c', 'g'].includes(route.world.id) || readingRule?.comparisonPairs) && readingRule ? '' : `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>`}
         ${ruleCard(readingRule, true)}
         ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
     case 'paired':

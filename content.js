@@ -252,13 +252,15 @@ export const worlds = [
   ] },
   { id: 'silent', name: 'Silent Letter Mystery', theme: 'lavender', group: 'sounds', description: 'Spot the letters that stay quiet.', lessons: [
     lesson('kn-wr', 'Quiet letters at the start',
-      show('Listen: quiet or heard?', 'Tap the words in both cards. In knee, k is quiet; in kite, you hear k. In write, w is quiet; in wet, you hear w.', ['*k|nee', '*k|ite', '*w|rite', '*w|et'],
-        rule('Look and listen to the first letter', [
+      show('Listen: quiet or heard?', 'Tap each pair. In knee, k is quiet; in kite, you hear k. In write, w is quiet; in wet, you hear w.', ['*k|nee', '*k|ite', '*w|rite', '*w|et'],
+        { ...rule('Look and listen to the first letter', [
           { before: 'Quiet letter', says: 'In knee and knot, k is quiet. In write and wrap, w is quiet.', examples: 'knee · knot · write · wrap' },
           { before: 'Letter you can hear', says: 'In kite and kid, you hear k. In wet and win, you hear w.', examples: 'kite · kid · wet · win' }
-        ], 'At the start of these words, kn spells /n/ and wr spells /r/. Listen to the whole word.')),
-      quiet('knee', 'k', 'The k is written, but your voice starts with n.'),
-      pick('Which letter stays quiet?', ['w', 'r', 'a'], 0, 'Say wrap. It starts like red.', 'The w stays quiet in wrap.', 'wrap'),
+        ], 'At the start of these words, kn spells /n/ and wr spells /r/. Listen to the whole word.'), comparisonPairs: [['knee', 'kite'], ['knot', 'kid'], ['write', 'wet'], ['wrap', 'win']] }),
+      paired(pick('Which word has a quiet k?', ['knee', 'kite'], 0, 'Listen to the first sound.', 'The k in knee is quiet.'),
+        pick('Which word lets you hear k?', ['knee', 'kite'], 1, 'Listen for k at the start.', 'You can hear k in kite.')),
+      paired(pick('Which word has a quiet w?', ['write', 'wet'], 0, 'Listen to the first sound.', 'The w in write is quiet.'),
+        pick('Which word lets you hear w?', ['write', 'wet'], 1, 'Listen for w at the start.', 'You can hear w in wet.')),
       build('knot', ['kn', 'o', 't'], ['wr', 'o', 't', 'kn'], 'A knot holds a string or rope together.'),
       read(['I can tie a knot.', 'I can write my name.'])),
     lesson('mb', 'A quiet letter at the end',
