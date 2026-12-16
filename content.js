@@ -252,11 +252,11 @@ export const worlds = [
   ] },
   { id: 'silent', name: 'Silent Letter Mystery', theme: 'lavender', group: 'sounds', description: 'Spot the letters that stay quiet.', lessons: [
     lesson('kn-wr', 'Quiet letters at the start',
-      show('Spot the quiet letters', 'In words like knee, kn spells the n sound. In words like write, wr spells the r sound.', ['*kn|ee', '*wr|ite', '*kn|ot'],
-        rule('A letter can stay quiet', [
-          { before: 'kn at the start', says: 'you hear /n/.', examples: 'knee · knot' },
-          { before: 'wr at the start', says: 'you hear /r/.', examples: 'write · wrap' }
-        ])),
+      show('Listen: quiet or heard?', 'Tap the words in both cards. In knee, k is quiet; in kite, you hear k. In write, w is quiet; in wet, you hear w.', ['*k|nee', '*k|ite', '*w|rite', '*w|et'],
+        rule('Look and listen to the first letter', [
+          { before: 'Quiet letter', says: 'In knee and knot, k is quiet. In write and wrap, w is quiet.', examples: 'knee · knot · write · wrap' },
+          { before: 'Letter you can hear', says: 'In kite and kid, you hear k. In wet and win, you hear w.', examples: 'kite · kid · wet · win' }
+        ], 'At the start of these words, kn spells /n/ and wr spells /r/. Listen to the whole word.')),
       quiet('knee', 'k', 'The k is written, but your voice starts with n.'),
       pick('Which letter stays quiet?', ['w', 'r', 'a'], 0, 'Say wrap. It starts like red.', 'The w stays quiet in wrap.', 'wrap'),
       build('knot', ['kn', 'o', 't'], ['wr', 'o', 't', 'kn'], 'A knot holds a string or rope together.'),
