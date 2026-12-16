@@ -27,6 +27,11 @@ if (!progress.combinedSoundLessons) {
   progress.combinedSoundLessons = true;
   save();
 }
+if (!progress.pairedQuestionsVersion) {
+  for (const key of ['c/hard-c', 'g/hard-g', 'buddies/sh-ch', 'buddies/th-ck', 'buddies/ph-qu', 'vowels/teams', 'vowels/glides']) delete progress.checkpoints[key];
+  progress.pairedQuestionsVersion = true;
+  save();
+}
 
 let route;
 let stage;
@@ -87,7 +92,7 @@ function setNotice(value) {
 }
 
 function clearStage() {
-  stage = { wrong: new Set(), pieces: [], matched: new Set(), selected: null, solved: false, changed: false, feedback: '', neededHelp: false, showWord: false };
+  stage = { wrong: new Set(), answers: {}, pieces: [], matched: new Set(), selected: null, solved: false, changed: false, feedback: '', neededHelp: false, showWord: false };
 }
 
 function button(label, action, symbol, classes = '', extra = '') {
@@ -266,15 +271,15 @@ function collection({ world }) {
   }).join('')}</div>${world.id === 'pairing' ? `<div class="pairing-restart">${button('Start pairing again', 'data-action="reset-pairing"', 'replay', 'primary')}</div>` : ''}</main>`;
 }
 
-const stepLabel = { show: 'Discover', pick: 'Try it', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud', match: 'Pair it up', animate: 'Watch it move' };
+const stepLabel = { show: 'Discover', pick: 'Try it', paired: 'Try both', change: 'Word magic', quiet: 'Find the clue', build: 'Make a word', split: 'Word beats', read: 'Read aloud', match: 'Pair it up', animate: 'Watch it move' };
 
-function ruleCard(readingRule) {
+function ruleCard(readingRule, showExamples = false) {
   if (!readingRule) return '';
   return `<aside class="rule-card" aria-label="Compare examples">
-    <ul class="comparison-cards">${readingRule.rows.map(row => `<li>
+    ${showExamples ? `<ul class="comparison-cards">${readingRule.rows.map(row => `<li>
       <span class="rule-clue">${escape(row.before)}</span>
       <span class="comparison-words">${row.examples.split(' · ').map(word => `<button type="button" class="comparison-word" data-say="${escape(word)}" aria-label="Hear ${escape(word)}">${escape(word)} ${icon('sound')}</button>`).join('')}</span>
-    </li>`).join('')}</ul>
+    </li>`).join('')}</ul>` : ''}
     <details class="rule-explanation"><summary>${icon('sparkle')} <span>Show reading rule</span></summary>
     <h3>${escape(readingRule.label)}</h3>
     <ul>${readingRule.rows.map(row => `<li><span class="rule-clue">${escape(row.before)}</span><span class="rule-arrow" aria-hidden="true">→</span><span class="rule-says">${escape(row.says)}</span></li>`).join('')}</ul>
@@ -295,8 +300,17 @@ function stepContent(step) {
   switch (step.type) {
     case 'show':
       return `${['c', 'g'].includes(route.world.id) && readingRule ? '' : `<div class="pattern-row">${step.words.map(patternWord).join('')}</div>`}
-        ${ruleCard(readingRule)}
+        ${ruleCard(readingRule, true)}
         ${listen(step.words.map(joined).join('. '), 'Hear the words')}`;
+    case 'paired':
+      return `${ruleCard(readingRule)}<div class="paired-questions">${step.questions.map((question, q) => {
+        const state = stage.answers[q] ?? { wrong: [], solved: false, feedback: '' };
+        return `<section class="paired-question" aria-labelledby="question-${q}"><h3 id="question-${q}">${escape(question.title)}</h3>
+          ${listen(question.word ?? question.title, question.word ? 'Hear the word' : 'Hear the question')}
+          ${question.word ? `<p class="paired-target">${escape(question.word)}</p>` : ''}
+          <div class="choice-row">${question.options.map((option, i) => `<button type="button" class="choice ${state.wrong.includes(i) ? 'wrong' : ''} ${state.solved && i === question.answer ? 'correct' : ''}" data-paired-question="${q}" data-paired-choice="${i}" ${state.solved || state.wrong.includes(i) ? 'disabled' : ''}>${escape(option)}${state.solved && i === question.answer ? icon('check') : ''}</button>`).join('')}</div>
+          <p class="paired-feedback" role="status">${escape(state.feedback)}</p></section>`;
+      }).join('')}</div>`;
     case 'pick':
       return `${ruleCard(readingRule)}
         ${step.word ? `<div class="target-word">${step.word}</div>${listen(step.word, 'Hear the word')}` : listen(step.title, 'Hear the question')}
@@ -377,7 +391,7 @@ function activity(current) {
   const length = lesson.steps.length;
   const step = lesson.steps[index];
   const done = !step;
-  const allowed = done || !['pick', 'change', 'quiet', 'build', 'split', 'match', 'animate'].includes(step.type) || stage.solved;
+  const allowed = done || !['pick', 'paired', 'change', 'quiet', 'build', 'split', 'match', 'animate'].includes(step.type) || stage.solved;
   const feedback = stage.feedback || (!stage.solved && step.type === 'pick' ? 'Tap an answer before Next.' : '');
   const next = done ? nextLesson(current) : '';
   return `<main class="shell activity theme-${world.theme}" id="main" tabindex="-1">
@@ -602,6 +616,21 @@ app.addEventListener('click', event => {
   }
   if (route.type !== 'play') return;
   const step = route.lesson.steps[route.index];
+  if (button.dataset.pairedQuestion !== undefined && step.type === 'paired') {
+    const q = Number(button.dataset.pairedQuestion);
+    const choice = Number(button.dataset.pairedChoice);
+    const question = step.questions[q];
+    const state = stage.answers[q] ?? { wrong: [], solved: false, feedback: '' };
+    if (!question || state.solved) return;
+    state.solved = choice === question.answer;
+    if (!state.solved) state.wrong.push(choice);
+    state.feedback = state.solved ? question.success : `Try another. ${question.hint}`;
+    stage.answers[q] = state;
+    stage.solved = step.questions.every((_, index) => stage.answers[index]?.solved);
+    record(step, !state.solved);
+    render(stage.solved ? '[data-action="next"]' : `[data-paired-question="${q}"]:enabled`);
+    return;
+  }
   if (action === 'back') return move(route.index - 1);
   if (action === 'next') return move(route.index + 1);
   if (action === 'replay') return playAgain();

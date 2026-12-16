@@ -177,6 +177,13 @@ h1,h2,h3,p{margin:0}
 .comparison-word{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:42px;padding:4px 9px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:var(--accent);font:700 17px/1.2 Andika,sans-serif;overflow-wrap:anywhere;text-align:left}
 .comparison-word svg{width:15px;height:15px}
 .comparison-word:hover{transform:translateY(-2px)}
+.paired-questions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px auto;max-width:760px}
+.paired-question{min-width:0;padding:16px 10px;border:2px solid var(--edge);border-radius:20px;background:var(--wash)}
+.paired-question h3{font:750 clamp(19px,2.5vw,25px)/1.2 var(--title)}
+.paired-question .choice-row{gap:7px;margin-block:10px}
+.paired-question .choice{font-size:clamp(19px,2.6vw,27px);min-height:52px;min-width:0;padding:6px 10px}
+.paired-feedback{min-height:25px;font-size:15px;line-height:1.35}
+.paired-target{font-size:30px;font-weight:700}
 .pattern-word{display:flex;align-items:center;justify-content:center;gap:8px;min-height:78px;padding:4px 17px 9px;border-radius:18px;background:var(--wash);border:2px solid var(--edge);font-size:clamp(42px,8vw,72px);font-weight:700;line-height:1.1;box-shadow:0 3px 0 var(--edge)}
 .pattern-word svg{width:21px;height:21px;color:var(--accent)}
 .pattern-word:hover,.letter-tile:hover:not(:disabled),.choice:hover:not(:disabled){transform:translateY(-2px)}
@@ -286,6 +293,7 @@ h1,h2,h3,p{margin:0}
   .motion-part{min-height:62px}
 }
 @media(max-width:430px){
+  .paired-questions{grid-template-columns:1fr}
   .shell{width:calc(100% - 26px)}
   .home{padding-top:17px}
   .brand{font-size:22px;gap:6px}

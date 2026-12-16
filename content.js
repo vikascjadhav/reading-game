@@ -2,6 +2,7 @@ const rule = (label, rows, note = '') => ({ label, rows, note });
 const show = (title, note, words, readingRule = null) => ({ type: 'show', title, note, words, rule: readingRule });
 const pick = (title, options, answer, hint, success, word) =>
   ({ type: 'pick', title, options, answer, hint, success, word });
+const paired = (first, second) => ({ type: 'paired', title: 'Compare the sounds', questions: [first, second] });
 const change = (base, ending, note) => ({ type: 'change', title: 'Tap the e to change the word', base, ending, note });
 const quiet = (word, letter, note) => ({ type: 'quiet', title: 'Tap the quiet letter', word, letter, note });
 const build = (word, pieces, bank, note) => ({ type: 'build', title: 'Build the word', word, pieces, bank, note });
@@ -139,7 +140,8 @@ export const worlds = [
           { before: 'oa', says: 'often spells long o.', examples: 'boat · coat' }
         ], 'A team can spell other sounds in other words.')),
       build('goat', ['g', 'oa', 't'], ['ai', 't', 'g', 'oa'], 'Use one tile for the long o sound.'),
-      pick('Which word rhymes with rain?', ['train', 'trip', 'tin'], 0, 'Look for the ai team.', 'Train and rain end with the same sounds.'),
+      paired(pick('Which word has ai like rain?', ['train', 'seed', 'boat'], 0, 'Look for ai.', 'Train has ai like rain.'),
+        pick('Which word has oa like boat?', ['rain', 'coat', 'seed'], 1, 'Look for oa.', 'Coat has oa like boat.')),
       read(['The rain fell on a boat.', 'A goat was on the boat.'])),
     lesson('r', 'When r joins a vowel',
       show('Listen to the vowel and r', 'R can change the sound of the vowel next to it. Read these parts together.', ['c|*ar', 'b|*ir|d', 'f|*or|k'],
@@ -156,7 +158,8 @@ export const worlds = [
           { before: 'oi, oy', says: 'often spell the sound in toy.', examples: 'coin · boy' },
           { before: 'ou, ow', says: 'can spell the sound in cow.', examples: 'loud · cow' }
         ], 'Listen for the sound. English spellings have exceptions.')),
-      pick('Which word rhymes with loud?', ['load', 'cloud', 'cold'], 1, 'Listen for the sound in cow.', 'Cloud and loud both end with the same sounds.'),
+      paired(pick('Which word has the sound in boy?', ['cow', 'coin', 'boat'], 1, 'Listen for the oi sound.', 'Coin and boy have the same vowel sound.'),
+        pick('Which word rhymes with loud?', ['load', 'cloud', 'cold'], 1, 'Listen for the sound in cow.', 'Cloud and loud both end with the same sounds.')),
       read(['A boy saw a cow.', 'The cow made a loud sound.']))
   ] },
   { id: 'buddies', name: 'Sound Buddies', theme: 'aqua', group: 'sounds', description: 'Join letters to make a single sound.', lessons: [
@@ -386,7 +389,23 @@ for (const [worldId, title] of [['c', 'C like cat and city'], ['g', 'G like goat
   const [first, second] = world.lessons;
   first.name = title;
   first.steps.push(...second.steps.filter((step, index) => index !== 0));
+  first.steps.splice(1, 2, paired(first.steps[1], first.steps[2]));
+  for (let index = 2; index < first.steps.length - 1; index++) {
+    if (first.steps[index].type === 'pick' && first.steps[index + 1].type === 'pick') {
+      first.steps.splice(index, 2, paired(first.steps[index], first.steps[index + 1]));
+    }
+  }
   world.lessons = [first];
+}
+
+for (const [id, extra] of [
+  ['sh-ch', pick('Which word starts like ship?', ['chip', 'shop', 'thin'], 1, 'Look for sh at the start.', 'Shop and ship start with sh.')],
+  ['th-ck', pick('Which word starts like thin?', ['chin', 'thin', 'ship'], 1, 'Look for th at the start.', 'Thin starts with th.')],
+  ['ph-qu', pick('Which word starts like queen?', ['phone', 'quick', 'fish'], 1, 'Look for qu at the start.', 'Quick and queen start with qu.')]
+]) {
+  const item = worlds.find(world => world.id === 'buddies').lessons.find(lesson => lesson.id === id);
+  const index = item.steps.findIndex(step => step.type === 'pick');
+  item.steps.splice(index, 1, paired(extra, item.steps[index]));
 }
 
 export const sequence = [
